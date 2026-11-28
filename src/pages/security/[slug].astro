@@ -13,6 +13,7 @@ import { loadContent } from '../../lib/content';
 import { dayTime, longDate, when } from '../../lib/format';
 import { UI } from '../../lib/ui';
 import { mergeReported, parseLive, type LiveReported } from '../../lib/reported';
+import { guardOf, judge, placeholders, type Figures } from '../../lib/figures';
 
 export function getStaticPaths() {
   return loadContent().security.advisories.map((a) => ({ params: { slug: a.slug } }));
@@ -33,6 +34,20 @@ const cve = a.cve === 'requested' ? 'Requested' : a.cve.length === 0 ? 'None ass
 // links to its note; a note without an id links to the section.
 const before = a.community?.notes.filter((n) => n.before) ?? [];
 const fix = a.community_fix;
+// The worker's live.json, asked once per address: the reported table and the figures
+// read different parts of the same answer. `json` is null when there is none, or none that
+// parses, and `why` then says what came instead.
+const answers = new Map<string, Promise<{ json: any; why: string }>>();
+const answer = (url: string) => {
+  if (!answers.has(url)) {
+    const got = fetch(url, { signal: AbortSignal.timeout(8000) }).then(async (r) => {
+      if (!r.ok) return { json: null, why: `HTTP ${r.status}` };
+      return r.json().then((json) => ({ json, why: '' }), () => ({ json: null, why: 'not JSON' }));
+    });
+    answers.set(url, got.catch((e: Error) => ({ json: null, why: e.name === 'TimeoutError' ? 'none within 8 s' : e.message })));
+  }
+  return answers.get(url)!;
+};
 // The "reported" table: the list kept by hand in the YAML, with the live list from the
 // anonymous reports added where the advisory names one: the "reported" part of the
 // worker's live.json. Fetched here for the build and again in the reader's browser
@@ -40,15 +55,26 @@ const fix = a.community_fix;
 const rep = a.affected.reported;
 let repLive: LiveReported | null = null;
 if (rep?.live) {
-  try {
-    const res = await fetch(rep.live, { signal: AbortSignal.timeout(8000) });
-    repLive = res.ok ? parseLive((await res.json())?.reported) : null;
-  } catch {
-    repLive = null;
-  }
+  repLive = parseLive((await answer(rep.live)).json?.reported);
   if (!repLive) console.warn(`[advisory] ${a.id}: no live "reported" list from ${rep.live}, using the list in the YAML alone`);
 }
 const repModels = mergeReported(rep?.models ?? [], repLive);
+// The figures of the guide: the "figures" part of the same answer if it passes every check
+// (lib/figures.ts), else the fallback in the YAML, all of it. FIGURES_LIVE_URL asks another
+// address at build, for a test against a mock.
+const fg = a.guide?.figures;
+let figures: Figures | undefined;
+if (fg) {
+  const from = process.env.FIGURES_LIVE_URL || fg.live;
+  const got = await answer(from);
+  const v = judge(got.json, guardOf(fg), new Set(placeholders(a.guide).map((p) => p.ref)), Date.now());
+  figures = v.ok ? v.figures : fg.values;
+  if (v.ok) console.log(`[advisory] ${a.id}: figures from ${from}, as of ${v.figures.as_of}`);
+  else {
+    const why = got.why ? `${v.reason}: ${got.why}` : v.reason;
+    console.warn(`[advisory] ${a.id}: ${v.refused ? 'refused the' : 'no'} live figures from ${from} (${why}), using the figures in the YAML, as of ${fg.values.as_of}`);
+  }
+}
 const confirmed = { 'gl-inet-public': 'By GL.iNet, publicly', 'gl-inet-staff': 'By GL.iNet staff', unconfirmed: 'Not yet' }[a.confirmed];
 ---
 
@@ -86,7 +112,7 @@ const confirmed = { 'gl-inet-public': 'By GL.iNet, publicly', 'gl-inet-staff': '
       </p>
 
       {a.guide ? (
-        <AdvisoryGuide advisory={a}>
+        <AdvisoryGuide advisory={a} figures={figures}>
           <Fragment slot="reported">{rep && <Reported rep={rep} live={repLive} models={repModels} compact />}</Fragment>
         </AdvisoryGuide>
       ) : (
