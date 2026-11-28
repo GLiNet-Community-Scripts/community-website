@@ -103,23 +103,25 @@ actions:
     text: Email support@gl-inet.com to have a device assessed, to choose how to recover it, or if the update fails.
 
 # The long form of the page. In these texts a path, a command, an option or an address
-# stands between backticks; the page sets it in a monospace face. Figures from the anonymous
-# reports: export of 28 November 2026, 12:56 UTC.
+# stands between backticks; the page sets it in a monospace face. A figure from the anonymous
+# reports stands in braces, such as {devices} or {open.routers.pct}: the page fills it in from
+# "figures" below (the names: derive() in src/lib/figures.ts). A value that starts with a
+# brace goes in quotes. The timeline and sentences with a date keep their numbers.
 guide:
   glance:
     - label: Status
       value: Firmware is out
       note: For 18 router and 7 KVM models, per GL.iNet’s notice of Nov 23
     - label: In the reports
-      value: 3,747 devices
-      note: 3,169 routers, 578 KVM devices
+      value: "{devices} devices"
+      note: "{routers} routers, {kvm} KVM devices"
     - label: Routers with traces
-      value: 40%
-      note: 831 of 2,054 not yet updated
+      value: "{open.routers.pct}%"
+      note: "{open.routers.hit} of {open.routers.of} not yet updated"
     - label: KVM devices with traces
-      value: 52%
-      note: 177 of 339 not yet updated
-  glance_note: Anonymous reports of the community script, Nov 28, 2026, 12:56 UTC. Unverified, and only from people who chose to send one.
+      value: "{open.kvm.pct}%"
+      note: "{open.kvm.hit} of {open.kvm.of} not yet updated"
+  glance_note: Anonymous reports of the community script, {as_of}. Unverified, and only from people who chose to send one.
   do_note:
     title: Was the device connected to GoodCloud?
     text: Then give it a new admin password and new VPN and SSH keys after the update, even if the check finds nothing. GL.iNet advises this for every such device. Some KVMs connect before they are linked to an account.
@@ -222,7 +224,7 @@ guide:
           why:
             - An update that keeps settings also keeps the password file, the SSH keys and everything under `/etc/kvmd/user`. The malware’s installer can add an SSH key of its own.
             - On a test RM1, a boot script and an added SSH key survived an update to 1.10.3 that kept the configuration, and the script ran (RemoteToHome).
-            - "On the GL-RM10 and the GL-RM10RC, check the full version string: the security firmware reports `V1.10.3 release1`. The reports show traces on 8 of 10 GL-RM10 units running `V1.10.3 release8`, the malware’s files on 5 of them. On the GL-RM10RC with `V1.10.3 release3`, traces on 4 of 6, the malware’s files on 2 of them."
+            - "On the GL-RM10 and the GL-RM10RC, check the full version string: the security firmware reports `V1.10.3 release1`. The reports show traces on {kvm_release.rm10_release8.hit} of {kvm_release.rm10_release8.of} GL-RM10 units running `V1.10.3 release8`, the malware’s files on {kvm_release.rm10_release8.files} of them. On the GL-RM10RC with `V1.10.3 release3`, traces on {kvm_release.rm10rc_release3.hit} of {kvm_release.rm10rc_release3.of}, the malware’s files on {kvm_release.rm10rc_release3.files} of them."
             - A 1.10.1 beta for the GL-RMQ1 followed on November 26. Its changelog lists the same RTTY fix as 1.8.7, which remains the stable security firmware.
           link:
             label: GL.iNet’s notice, with the download for each model
@@ -237,9 +239,9 @@ guide:
             - A KVM controls the keyboard and the screen of the computer it is attached to. GL.iNet is still investigating whether such computers were affected.
   risk:
     - title: GoodCloud was switched on
-      text: "Of 100 such routers in the reports, 60 show traces. With GoodCloud off: 20."
+      text: "Of 100 such routers in the reports, {goodcloud.on.per100} show traces. With GoodCloud off: {goodcloud.off.per100}."
     - title: Router firmware 4.7 to 4.10
-      text: "Of 100 routers on 4.7 to 4.9, about 70 show traces. On 4.10: about 50. On 4.6 and older: 0. On 4.11: 1 of 576."
+      text: "Of 100 routers on 4.7 to 4.9, about {series.4.7-4.9.per100} show traces. On 4.10: about {series.4.10.per100}. On 4.6 and older: {series.4.6-and-older.hit} of {series.4.6-and-older.of}. On 4.11: {series.4.11.hit} of {series.4.11.of}."
     - title: Restarted or updated since November 20
       text: Then a clean result means little. The remote shell leaves no file, and the security firmware deletes known traces.
   table_help:
@@ -266,7 +268,7 @@ guide:
       lead: The cloud client put values from the cloud into shell commands without checking them.
       body:
         - The cloud client on the device has a handler for AstroWarp. It took values from a cloud message and put them into shell commands unchecked. Anyone who could send such a message could run any command as root, with AstroWarp on or off.
-        - RemoteToHome found this first, in the client of a router that had been hit. The code has been in the firmware since 4.7.0 (December 5, 2024). 4.6 does not have it, and the reports show traces on 0 of 196 routers on 4.6 or older.
+        - RemoteToHome found this first, in the client of a router that had been hit. The code has been in the firmware since 4.7.0 (December 5, 2024). 4.6 does not have it, and the reports show traces on {series.4.6-and-older.hit} of {series.4.6-and-older.of} routers on 4.6 or older.
         - Admon compared firmware 4.9.2 and 4.9.3 for the GL-BE14000. The new firmware checks and quotes these values. Eight cloud functions now reject input that contains shell syntax.
         - GL.iNet has since confirmed this flaw in its notice of November 23 and published a report on it. It adds the second part, in its cloud, that let the message reach other people’s devices.
     - title: How the attack may have run
@@ -278,16 +280,16 @@ guide:
         - "@sweep"
         - The time is when a file the attack leaves behind was last written. A later command overwrites it, so the first command may have come earlier.
         - If this is right, whoever sent the commands knew the model of each device beforehand. The cloud knows it, and the malware’s installer names eleven router models.
-        - On most devices a command ran and nothing else was found. 72 devices had a remote shell. The last trace of a command in the reports dates from November 21, 18:58 UTC.
+        - On most devices a command ran and nothing else was found. {shell} devices had a remote shell. The last trace of a command in the reports dates from {newest_command:time}.
         - Two reports do not fit this schedule. A GL-MT6000 on 4.11.0 was still running a command that had come in through the same AstroWarp handler. It fetched the malware’s installer from `66.245.219.252` and left the installer’s downloader in `/userdata/.gl`, written on November 11 at 08:31 UTC by the router’s clock. A GL-AXT1800 on 4.8.2 had the full set of the KVM malware, with `gl-helper` running and started again from `rc.local` and cron, and files written on November 17. In the reports up to November 28, no other router has the malware’s files, and we cannot verify these two reports.
     - title: What the reports show
       source: Reports
-      lead: 3,747 devices. The share with traces depends on the firmware.
+      lead: "{devices} devices. The share with traces depends on the firmware."
       body:
-        - 3,169 routers and 578 KVM devices have sent a report. 1,115 of the routers and 239 of the KVM devices already run the security firmware. After the update, the reports show traces on 1 of these routers and 0 of these KVM devices. We look into each such report. Of the other routers, 40 percent show traces of the attack. Of the other KVM devices, 52 percent do.
+        - "{routers} routers and {kvm} KVM devices have sent a report. {updated.routers.of} of the routers and {updated.kvm.of} of the KVM devices already run the security firmware. After the update, the reports show traces on {updated.routers.hit} of these routers and {updated.kvm.hit} of these KVM devices. We look into each such report. Of the other routers, {open.routers.pct} percent show traces of the attack. Of the other KVM devices, {open.kvm.pct} percent do."
         - "@series"
-        - On 4.11, the reports show traces on 1 of 576 routers. The unchecked code is in 4.11.0 too, so a low count there does not show that 4.11 was safe.
-        - The security firmware deletes known traces on its first boot. We saw 81 routers and 44 KVM devices with traces before their update. After it, the reports show traces on 0 of them. That is why the percentages here leave out updated devices.
+        - On 4.11, the reports show traces on {series.4.11.hit} of {series.4.11.of} routers. The unchecked code is in 4.11.0 too, so a low count there does not show that 4.11 was safe.
+        - The security firmware deletes known traces on its first boot. We saw {cleaned.routers} routers and {cleaned.kvm} KVM devices with traces before their update. After it, the reports show traces on {cleaned.still} of them. That is why the percentages here leave out updated devices.
     - title: The remote shell
       source: Community
       lead: A root shell that leaves no file and is gone after a restart.
@@ -311,7 +313,7 @@ guide:
       body:
         - One forum user recorded a GL-RM1 being taken over on November 19 at 02:35 UTC, a day before the date in GL.iNet’s notice. It connected to `65.20.71.131`, fetched files from `66.245.219.252` and looked up `gl-inet.top`, a name that was registered anew on November 16.
         - Firmware 1.10.2 for the RM1PE deletes the malware’s files at boot and keeps no copy. The 1.10.2 builds for the RM1 and RM1V2 have no such cleanup.
-        - "The stable security firmware is 1.10.3 (1.8.7 for the RMQ1). GL.iNet says it removes the malware. RemoteToHome examined 1.10.3 for all six models: each deletes the malware’s files at boot and keeps no copy. The reports show traces on 0 of 239 KVM devices running `V1.10.3 release1`. A `V1.10.3 release8` for the GL-RM10, in the reports since November 22, 00:10 UTC, does not remove it: the reports show traces on 8 of 10 such devices. Nor does `V1.10.3 release3` for the GL-RM10RC: traces on 4 of 6."
+        - "The stable security firmware is 1.10.3 (1.8.7 for the RMQ1). GL.iNet says it removes the malware. RemoteToHome examined 1.10.3 for all six models: each deletes the malware’s files at boot and keeps no copy. The reports show traces on {updated.kvm.hit} of {updated.kvm.of} KVM devices running `V1.10.3 release1`. A `V1.10.3 release8` for the GL-RM10, in the reports since November 22, 00:10 UTC, does not remove it: the reports show traces on {kvm_release.rm10_release8.hit} of {kvm_release.rm10_release8.of} such devices. Nor does `V1.10.3 release3` for the GL-RM10RC: traces on {kvm_release.rm10rc_release3.hit} of {kvm_release.rm10rc_release3.of}."
     - title: The security firmware
       source: Community
       lead: It closes the flaw and deletes known traces the first time it boots.
@@ -337,124 +339,80 @@ guide:
         - A factory reset leaves the installed firmware image as it is. On a GL-AXT1800, RemoteToHome found that image writable from a root shell, and on another one the boot loader too. Nobody has reported such a change on a hit device; the boot loader of that router matched the one GL.iNet publishes.
         - GL.iNet cites this work too. It says that a reset or a reinstall may not rewrite every part of the flash, and that this is a limitation of recovery, not a sign that boot components were changed in this attack.
         - So for a device that was hit, RemoteToHome advises a full reflash without keeping settings, in one step and from a file you downloaded yourself. So do we, and so does GL.iNet now.
-  series:
-    - name: 4.6 and older
-      hit: 0
-      of: 196
-    - name: "4.7"
-      hit: 87
-      of: 125
-    - name: "4.8"
-      hit: 373
-      of: 530
-    - name: "4.9"
-      hit: 229
-      of: 344
-    - name: "4.10"
-      hit: 141
-      of: 274
-    - name: "4.11"
-      hit: 1
-      of: 576
-  sweep:
-    - model: GL-AXT1800
-      at: 2026-11-20T22:15Z
-      n: 65
-      of: 68
-    - model: GL-BE9300
-      at: 2026-11-21T00:10Z
-      n: 107
-      of: 110
-    - model: GL-MT3000
-      at: 2026-11-21T00:22Z
-      n: 85
-      of: 89
-    - model: GL-X3000
-      at: 2026-11-21T01:03Z
-      n: 26
-      of: 63
-    - model: GL-E5800
-      at: 2026-11-21T02:38Z
-      n: 7
-      of: 10
-    - model: GL-BE14000
-      at: 2026-11-21T02:50Z
-      n: 25
-      of: 25
-    - model: GL-MT3600BE
-      at: 2026-11-21T04:39Z
-      n: 30
-      of: 30
-    - model: GL-XE3000
-      at: 2026-11-21T05:20Z
-      n: 8
-      of: 16
-    - model: GL-MT6000
-      at: 2026-11-21T05:50Z
-      n: 59
-      of: 118
-    - model: GL-SFT1200
-      at: 2026-11-21T06:04Z
-      n: 24
-      of: 31
-    - model: GL-MT2500
-      at: 2026-11-21T06:13Z
-      n: 83
-      of: 92
-    - model: GL-BE3600
-      at: 2026-11-21T06:22Z
-      n: 26
-      of: 30
-    - model: GL-AX1800
-      at: 2026-11-21T06:36Z
-      n: 32
-      of: 36
-    - model: GL-MT5000
-      at: 2026-11-21T06:45Z
-      n: 63
-      of: 87
-    - model: GL-BE6500
-      at: 2026-11-21T06:59Z
-      n: 13
-      of: 13
+  # The figures from the anonymous reports, as the report service gives them in the
+  # "figures" part of its live.json (docs/figures.md in the repository of the script). The
+  # page takes those at build and in the reader's browser if they pass its checks: routers
+  # and KVM devices add up, no count with traces above its total, "as_of" not in the future
+  # and not before the one in "values", not more devices than "growth_per_day" allows, and
+  # what "expect" says. Otherwise it shows "values", all of it: the figures it showed last,
+  # in the same form. To bring them up to date, replace them as a whole with the "figures"
+  # of a live.json.
+  figures:
+    live: https://csa.gl-i.net/2026-01/live.json
+    expect:
+      newest_command: 2026-11-21T18:58Z
+    growth_per_day: 500
+    values:
+      as_of: 2026-11-28T12:56Z
+      devices: 3747
+      routers: 3169
+      kvm: 578
+      updated: { routers: [1, 1115], kvm: [0, 239] }
+      open: { routers: [831, 2054], kvm: [177, 339] }
+      cleaned: { routers: 81, kvm: 44, still: 0 }
+      shell: 72
+      goodcloud: { on: [490, 880], off: [105, 665] }
+      pipe: { since22: 39, since24: 9, last: 2026-11-28T10:16Z }
+      newest_command: 2026-11-21T18:58Z
+      backdoor: { devices: 127, mt2500: 70, after_update: 18 }
+      kvm_release: { rm10_release8: [8, 10, 5], rm10rc_release3: [4, 6, 2] }
+      series:
+        - { name: "4.6 and older", hit: 0, of: 196 }
+        - { name: "4.7", hit: 87, of: 125 }
+        - { name: "4.8", hit: 373, of: 530 }
+        - { name: "4.9", hit: 229, of: 344 }
+        - { name: "4.10", hit: 141, of: 274 }
+        - { name: "4.11", hit: 1, of: 576 }
+      sweep:
+        - { model: GL-AXT1800, at: 2026-11-20T22:15Z, n: 65, of: 68 }
+        - { model: GL-BE9300, at: 2026-11-21T00:10Z, n: 107, of: 110 }
+        - { model: GL-MT3000, at: 2026-11-21T00:22Z, n: 85, of: 89 }
+        - { model: GL-X3000, at: 2026-11-21T01:03Z, n: 26, of: 63 }
+        - { model: GL-E5800, at: 2026-11-21T02:38Z, n: 7, of: 10 }
+        - { model: GL-BE14000, at: 2026-11-21T02:50Z, n: 25, of: 25 }
+        - { model: GL-MT3600BE, at: 2026-11-21T04:39Z, n: 30, of: 30 }
+        - { model: GL-XE3000, at: 2026-11-21T05:20Z, n: 8, of: 16 }
+        - { model: GL-MT6000, at: 2026-11-21T05:50Z, n: 59, of: 118 }
+        - { model: GL-SFT1200, at: 2026-11-21T06:04Z, n: 24, of: 31 }
+        - { model: GL-MT2500, at: 2026-11-21T06:13Z, n: 83, of: 92 }
+        - { model: GL-BE3600, at: 2026-11-21T06:22Z, n: 26, of: 30 }
+        - { model: GL-AX1800, at: 2026-11-21T06:36Z, n: 32, of: 36 }
+        - { model: GL-MT5000, at: 2026-11-21T06:45Z, n: 63, of: 87 }
+        - { model: GL-BE6500, at: 2026-11-21T06:59Z, n: 13, of: 13 }
+      hours:
+        - { hour: 2026-11-20T20, n: 27 }
+        - { hour: 2026-11-20T21, n: 1 }
+        - { hour: 2026-11-20T22, n: 65 }
+        - { hour: 2026-11-20T23, n: 2 }
+        - { hour: 2026-11-21T00, n: 231 }
+        - { hour: 2026-11-21T01, n: 58 }
+        - { hour: 2026-11-21T02, n: 34 }
+        - { hour: 2026-11-21T03, n: 18 }
+        - { hour: 2026-11-21T04, n: 30 }
+        - { hour: 2026-11-21T05, n: 110 }
+        - { hour: 2026-11-21T06, n: 238 }
+        - { hour: 2026-11-21T07, n: 7 }
+        - { hour: 2026-11-21T08, n: 1 }
+        - { hour: 2026-11-21T11, n: 4 }
+        - { hour: 2026-11-21T18, n: 2 }
+      hours_routers: 828
   sweep_note: "November 20, 22:00, to November 21, 08:00 UTC. The dot marks the minute in which most routers of a model were hit. On the right: how many of that model’s hit routers fall into that minute or the one next to it."
-  hours:
-    - hour: 2026-11-20T20
-      n: 27
-    - hour: 2026-11-20T21
-      n: 1
-    - hour: 2026-11-20T22
-      n: 65
-    - hour: 2026-11-20T23
-      n: 2
-    - hour: 2026-11-21T00
-      n: 231
-    - hour: 2026-11-21T01
-      n: 58
-    - hour: 2026-11-21T02
-      n: 34
-    - hour: 2026-11-21T03
-      n: 18
-    - hour: 2026-11-21T04
-      n: 30
-    - hour: 2026-11-21T05
-      n: 110
-    - hour: 2026-11-21T06
-      n: 238
-    - hour: 2026-11-21T07
-      n: 7
-    - hour: 2026-11-21T08
-      n: 1
-    - hour: 2026-11-21T11
-      n: 4
-    - hour: 2026-11-21T18
-      n: 2
-  hours_note: "Bars: routers hit per hour, by the time of the trace the attack leaves. 828 routers, reports up to Nov 28, 12:56 UTC."
+  hours_note: "Bars: routers hit per hour, by the time of the trace the attack leaves. {hours_routers} routers, reports up to {as_of:short}."
   backdoor:
     lead: While looking for traces from November 20, forum users found a different backdoor. GL.iNet’s check does not detect it. The community script does.
     rows:
       - label: Where
-        text: 127 devices in the reports, 70 of them GL-MT2500. Also GL-MT6000, GL-X3000, GL-MT3000, GL-AX1800 and others. RemoteToHome found it on 49 of the routers it manages.
+        text: "{backdoor.devices} devices in the reports, {backdoor.mt2500} of them GL-MT2500. Also GL-MT6000, GL-X3000, GL-MT3000, GL-AX1800 and others. RemoteToHome found it on 49 of the routers it manages."
       - label: Since when
         text: Its files are dated from September 2025 to May 2026. How it got onto the devices is not known.
       - label: What it can do
@@ -465,16 +423,16 @@ guide:
         text: Reflash with “keep settings” off, from a file you downloaded yourself. Do not restore a backup from that device. Until then, take it off the internet or block its server names. Change every password and key that was on it.
     command: /rom/bin/busybox cmp /etc/init.d/urandom_seed /rom/etc/init.d/urandom_seed
     command_note: Quick check. No output means the start script is the firmware’s original.
-    note: "GL.iNet’s security firmware restores the start script but leaves the loader `/bin/ulogd`: on 18 devices in the reports it is still there after the update. In RemoteToHome’s test, the backdoor’s own entry in the keep list carried it through an update with settings kept, and it no longer started. GL.iNet’s notice now lists it as a separate finding whose way in is not known, and says not to assume that its cleanup resolves it. The community script reports it and does not remove it."
+    note: "GL.iNet’s security firmware restores the start script but leaves the loader `/bin/ulogd`: on {backdoor.after_update} devices in the reports it is still there after the update. In RemoteToHome’s test, the backdoor’s own entry in the keep list carried it through an update with settings kept, and it no longer started. GL.iNet’s notice now lists it as a separate finding whose way in is not known, and says not to assume that its cleanup resolves it. The community script reports it and does not remove it."
   questions:
     - group: The attack
       items:
         - q: Has the wave of new attacks ended?
           status: likely
-          a: No report shows a new command after November 21, 18:58 UTC, among 3,747 devices. GL.iNet says devices can no longer be newly infected along this path. RemoteToHome said on November 22 that it still saw routers being exploited.
+          a: No report shows a new command after {newest_command:time}, among {devices} devices. GL.iNet says devices can no longer be newly infected along this path. RemoteToHome said on November 22 that it still saw routers being exploited.
         - q: Is the attacker off the devices that were hit?
           status: no
-          a: "On routers that were not restarted, the remote shell keeps trying to connect: 39 devices showed that from November 22 on, nine of them on November 24 or later, the last on November 28. A restart ends it. Whatever was installed or copied before that stays."
+          a: "On routers that were not restarted, the remote shell keeps trying to connect: {pipe.since22} devices showed that from November 22 on, {pipe.since24:word} of them on November 24 or later, the last on {pipe.last:day}. A restart ends it. Whatever was installed or copied before that stays."
         - q: When did it start?
           status: open
           a: GL.iNet says November 20. One KVM was taken over on November 19. One router report points to November 11.
@@ -497,7 +455,7 @@ guide:
           a: GL.iNet has not published a list. Its notice lists the models that have security firmware, and says that a model missing there is not necessarily unaffected. The table above shows only where traces were reported.
         - q: Was firmware 4.11 less exposed?
           status: open
-          a: Not known. The reports show traces on 1 of 576 routers on 4.11, but the unchecked code is in 4.11.0 too. The GL-MT6000 on 4.11.0 described above had the malware’s installer at work.
+          a: Not known. The reports show traces on {series.4.11.hit} of {series.4.11.of} routers on 4.11, but the unchecked code is in 4.11.0 too. The GL-MT6000 on 4.11.0 described above had the malware’s installer at work.
         - q: Was a device at risk with remote access off?
           status: likely
           a: "Going by the code, yes: being bound to GoodCloud was enough. GL.iNet says the AstroWarp flaw worked with AstroWarp off, and that a device connected to GoodCloud could have been exposed."

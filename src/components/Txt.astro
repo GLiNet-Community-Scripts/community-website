@@ -2,10 +2,19 @@
 /*
  * Running text from the content files. What stands between backticks (a path, a command,
  * an option, an address) is set as code, so that it can be told from the words around it.
+ * Given the figures of the advisory (`fig`, lib/figures.ts), a placeholder such as
+ * {devices} becomes its value, in a span that the reader's browser can bring up to date
+ * (scripts/figures-live.ts). With `plain`, as bare text: a note under a chart from the
+ * build has to say what the chart shows.
  */
+import { fill, type Values } from '../lib/figures';
+
 interface Props {
   text: string;
+  fig?: Values;
+  plain?: boolean;
 }
+const { fig, plain } = Astro.props;
 const parts = Astro.props.text.split('`');
 ---
-{parts.map((part, i) => (i % 2 ? <code>{part}</code> : part))}
+{parts.map((part, i) => (i % 2 ? <code>{part}</code> : fig ? fill(part, fig).map((p) => (typeof p === 'string' ? p : plain ? p.text : <span data-fig={p.ref}>{p.text}</span>)) : part))}

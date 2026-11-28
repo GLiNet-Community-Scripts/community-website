@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import { z } from 'zod';
+import { ExpectSchema, FiguresSchema, check, derive, guardOf, placeholders, show } from './figures';
 
 export const SEVERITY = {
   critical: { label: 'Critical', hint: 'From the internet, no login needed' },
@@ -145,13 +146,26 @@ const GuideSchema = z.object({
   steps_note: Para.optional(),
   risk: z.array(z.object({ title: Para, text: Para })).default([]),
   table_help: z.array(Para).default([]),
-  // "What we know". A paragraph "@sweep" or "@series" stands for the chart of that name.
+  // "What we know". A paragraph "@sweep" or "@series" stands for the chart of that name,
+  // drawn from the figures.
   topics: z.array(z.object({ title: Para, source: z.enum(['GL.iNet', 'Community', 'Reports', 'Our reading']), lead: Para, body: z.array(Para).min(1) })).default([]),
-  series: z.array(z.object({ name: Para, hit: z.number().int().min(0), of: z.number().int().min(1) })).default([]),
-  sweep: z.array(z.object({ model: Para, at: Moment, n: z.number().int().min(0), of: z.number().int().min(1) })).default([]),
+  // The figures from the anonymous reports (lib/figures.ts): the address of the report
+  // service's live.json, whose "figures" the page takes at build and in the browser when
+  // they pass the checks, and "values", the figures in the same form, shown otherwise. A
+  // text names a figure in braces, {devices} or {open.routers.pct}; the three charts are
+  // drawn from them.
+  figures: z
+    .object({
+      live: Https,
+      // the figures must say this, or the page keeps its own
+      expect: ExpectSchema,
+      // devices a day that may come in on top of those in "values", at most
+      growth_per_day: z.number().int().min(1),
+      values: FiguresSchema,
+    })
+    .optional(),
   sweep_note: Para.optional(),
-  // Devices hit per hour (UTC), for the bars of the timeline chart: "2026-11-20T22".
-  hours: z.array(z.object({ hour: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}$/), n: z.number().int().min(0) })).default([]),
+  // Under the timeline chart, whose bars are the routers hit per hour (UTC).
   hours_note: Para.optional(),
   backdoor: z
     .object({ lead: Para, rows: z.array(z.object({ label: Para, text: Para })).min(1), command: Para.optional(), command_note: Para.optional(), note: Para.optional() })
@@ -164,6 +178,10 @@ const GuideSchema = z.object({
   thanks: z.object({ names: z.array(Para).min(1), note: Para.optional() }).optional(),
   ai_note: Para.optional(),
 });
+
+// The texts of a guide in which components/AdvisoryGuide.astro fills in the figures. A
+// placeholder anywhere else would show as it stands.
+const FILLED = /^guide\.(glance\.\d+\.(value|note)|glance_note|do_note\.(title|text)|steps\.\d+\.steps\.\d+\.(title|text|why\.\d+|table\.caption)|steps_note|risk\.\d+\.(title|text)|table_help\.\d+|topics\.\d+\.(title|lead|body\.\d+)|sweep_note|hours_note|backdoor\.(lead|rows\.\d+\.text|command_note|note)|questions\.\d+\.items\.\d+\.(q|a)|checks\.\d+\.(title|good|bad|note)|checks_note)$/;
 
 const AdvisorySchema = z.object({
   id: z.string().regex(/^CSA-\d{4}-\d{2,}$/, 'expected an ID like CSA-2026-01'),
@@ -391,6 +409,23 @@ function readAdvisories(appIds: Set<string>, now: number): Advisory[] {
       for (const id of noteIds) {
         if (noteIds.indexOf(id) !== noteIds.lastIndexOf(id)) die(`community.notes: duplicate id "${id}"`);
         if (sectionIds.includes(id)) die(`community.notes: id "${id}" is already a section of the page`);
+      }
+      // The figures: the fallback must pass the checks by itself, and every placeholder must
+      // name one of its values, in a text that is filled in, outside backticks.
+      const fig = a.guide?.figures;
+      const why = fig && check(fig.values, guardOf(fig), now);
+      if (why) die(`guide.figures.values: ${why}`);
+      const values = fig ? derive(fig.values) : null;
+      for (const p of placeholders(a)) {
+        const at = `${p.path}: {${p.ref}}`;
+        if (p.code) die(`${at} stands between backticks, where nothing is filled in`);
+        if (!FILLED.test(p.path)) die(`${at}: figures are not filled in here, only in the running texts of the guide (the timeline keeps its numbers)`);
+        if (!values) die(`${at} needs guide.figures`);
+        try {
+          show(values!, p.ref);
+        } catch (e) {
+          die(`${p.path}: ${(e as Error).message}`);
+        }
       }
 
       // Colour of the advisory everywhere; the bar uses it while it is shown.

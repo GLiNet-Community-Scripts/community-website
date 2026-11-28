@@ -10,14 +10,20 @@ import Cmd from './Cmd.astro';
 import ScriptVersion from './ScriptVersion.astro';
 import Txt from './Txt.astro';
 import { SOURCE_TYPE, type Advisory } from '../lib/advisories';
+import { derive, type Figures } from '../lib/figures';
 import { LANES, dated, lane, moment, timelineChart } from '../lib/guide';
 
 interface Props {
   advisory: Advisory;
+  // The figures the page shows: the live ones when the build took them, else the fallback.
+  figures?: Figures;
 }
-const { advisory: a } = Astro.props;
+const { advisory: a, figures } = Astro.props;
 const g = a.guide!;
 const fix = a.community_fix;
+// What the placeholders in the texts stand for, and the data of the three charts.
+const fig = figures && derive(figures);
+const { series = [], sweep = [], hours = [] } = figures ?? {};
 
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'];
 const count = (n: number) => WORDS[n] ?? String(n);
@@ -42,8 +48,8 @@ const SHOWN = 6;
 
 const questions = g.questions.reduce((n, q) => n + q.items.length, 0);
 const STATUS = { open: 'open', likely: 'likely yes', disputed: 'disputed', no: 'no' };
-const sweepFrom = g.sweep.length ? Math.floor(Math.min(...g.sweep.map((s) => Date.parse(s.at))) / 7_200_000) * 7_200_000 : 0;
-const sweepTo = g.sweep.length ? Math.ceil((Math.max(...g.sweep.map((s) => Date.parse(s.at))) + 1) / 7_200_000) * 7_200_000 : 1;
+const sweepFrom = sweep.length ? Math.floor(Math.min(...sweep.map((s) => Date.parse(s.at))) / 7_200_000) * 7_200_000 : 0;
+const sweepTo = sweep.length ? Math.ceil((Math.max(...sweep.map((s) => Date.parse(s.at))) + 1) / 7_200_000) * 7_200_000 : 1;
 const pos = (ms: number) => `${(((ms - sweepFrom) / (sweepTo - sweepFrom)) * 100).toFixed(2)}%`;
 const clock = (ms: number) => new Date(ms).toISOString().slice(11, 16);
 const ticks: number[] = [];
@@ -54,16 +60,16 @@ const share = (hit: number, of: number) => (hit ? Math.max(1, Math.round((100 * 
 {g.glance.length > 0 && (
   <div class="g-glance">
     {g.glance.map((t) => (
-      <div class="g-tile"><span class="k">{t.label}</span><b>{t.value}</b><span class="s">{t.note}</span></div>
+      <div class="g-tile"><span class="k">{t.label}</span><b><Txt text={t.value} fig={fig} /></b><span class="s"><Txt text={t.note} fig={fig} /></span></div>
     ))}
   </div>
 )}
-{g.glance_note && <p class="g-fine">{g.glance_note}</p>}
+{g.glance_note && <p class="g-fine"><Txt text={g.glance_note} fig={fig} /></p>}
 
 <section class="g-blk" id="do" aria-labelledby="h-do">
   <h2 id="h-do">{a.active ? 'Do this now' : 'What to do'}</h2>
   <p class="g-sub">{count(g.steps[0].steps.length)} steps, in this order. Each one says why.</p>
-  {g.do_note && <p class="do-before g-donote"><b><Txt text={g.do_note.title} /></b> <Txt text={g.do_note.text} /></p>}
+  {g.do_note && <p class="do-before g-donote"><b><Txt text={g.do_note.title} fig={fig} /></b> <Txt text={g.do_note.text} fig={fig} /></p>}
   {g.steps.length > 1 && (
     <div class="g-seg" data-seg="steps" role="group" aria-label="Kind of device">
       {g.steps.map((s, i) => <button type="button" class:list={{ on: i === 0 }} data-v={s.audience}>{s.audience}</button>)}
@@ -77,8 +83,8 @@ const share = (hit: number, of: number) => (hit ? Math.max(1, Math.round((100 * 
           <li id={script && n === 0 ? 'community-fix' : undefined}>
             <span class="num">{i + 1}</span>
             <div class="st">
-              <h3><Txt text={s.title} /></h3>
-              <p><Txt text={s.text} /></p>
+              <h3><Txt text={s.title} fig={fig} /></h3>
+              <p><Txt text={s.text} fig={fig} /></p>
               {s.command && <Cmd command={s.command} variants={script ? fix!.command_variants : []} />}
               {script && fix!.version_url && (
                 <p class="g-fine g-ver" data-version-src={fix!.version_url}>
@@ -88,7 +94,7 @@ const share = (hit: number, of: number) => (hit ? Math.max(1, Math.round((100 * 
               )}
               {s.table && (
                 <div class="g-kvbox">
-                  <p class="g-fine"><Txt text={s.table.caption} /></p>
+                  <p class="g-fine"><Txt text={s.table.caption} fig={fig} /></p>
                   <dl class="g-kv">
                     {s.table.rows.map((r) => <Fragment><dt>{r.k}</dt><dd>{r.v}</dd></Fragment>)}
                   </dl>
@@ -98,7 +104,7 @@ const share = (hit: number, of: number) => (hit ? Math.max(1, Math.round((100 * 
               {s.why.length > 0 && (
                 <details class="g-why">
                   <summary>Why</summary>
-                  {s.why.map((p) => <p><Txt text={p} /></p>)}
+                  {s.why.map((p) => <p><Txt text={p} fig={fig} /></p>)}
                 </details>
               )}
             </div>
@@ -109,7 +115,7 @@ const share = (hit: number, of: number) => (hit ? Math.max(1, Math.round((100 * 
   ))}
   {(g.steps_note || fix) && (
     <p class="g-fine">
-      {g.steps_note && <Txt text={g.steps_note} />}
+      {g.steps_note && <Txt text={g.steps_note} fig={fig} />}
       {fix && <Fragment>{' '}<a href={fix.link.url}>{fix.link.label}&nbsp;{arrow(fix.link.url)}</a></Fragment>}
     </p>
   )}
@@ -121,7 +127,7 @@ const share = (hit: number, of: number) => (hit ? Math.max(1, Math.round((100 * 
     <Fragment>
       <p class="g-sub">{count(g.risk.length)} things made a difference in the reports.</p>
       <div class="g-risk">
-        {g.risk.map((r) => <div class="g-card"><b><Txt text={r.title} /></b><p><Txt text={r.text} /></p></div>)}
+        {g.risk.map((r) => <div class="g-card"><b><Txt text={r.title} fig={fig} /></b><p><Txt text={r.text} fig={fig} /></p></div>)}
       </div>
     </Fragment>
   )}
@@ -132,7 +138,7 @@ const share = (hit: number, of: number) => (hit ? Math.max(1, Math.round((100 * 
       {g.table_help.length > 0 && (
         <details class="g-why">
           <summary>How to read this table</summary>
-          {g.table_help.map((p) => <p><Txt text={p} /></p>)}
+          {g.table_help.map((p) => <p><Txt text={p} fig={fig} /></p>)}
         </details>
       )}
     </Fragment>
@@ -147,32 +153,32 @@ const share = (hit: number, of: number) => (hit ? Math.max(1, Math.round((100 * 
       <div class="g-md-nav" role="tablist" aria-label="Topics">
         {g.topics.map((t, i) => (
           <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} class:list={{ on: i === 0 }} data-i={i}>
-            <b><Txt text={t.title} /></b><span class:list={['g-pill', `p-${slug(t.source)}`]}>{t.source}</span>
+            <b><Txt text={t.title} fig={fig} /></b><span class:list={['g-pill', `p-${slug(t.source)}`]}>{t.source}</span>
           </button>
         ))}
       </div>
       <div class="g-md-pane">
         {g.topics.map((t, i) => (
           <div class="g-topic" role="tabpanel" data-i={i} hidden={i > 0}>
-            <h3><Txt text={t.title} /></h3>
-            <p class="lead"><Txt text={t.lead} /></p>
+            <h3><Txt text={t.title} fig={fig} /></h3>
+            <p class="lead"><Txt text={t.lead} fig={fig} /></p>
             {t.body.map((p) => p === '@sweep' ? (
               <div class="g-sweep">
                 <div class="sw-axis"><span></span><div>{ticks.map((t) => <i style={`left:${pos(t)}`}>{clock(t)}</i>)}</div><span></span></div>
-                {g.sweep.map((s) => (
+                {sweep.map((s) => (
                   <div class="sw-row">
                     <span class="sw-m">{s.model}</span>
                     <div class="sw-track"><i style={`left:${pos(Date.parse(s.at))}`} title={`${clock(Date.parse(s.at))} UTC`}></i><b style={`left:${pos(Date.parse(s.at))}`}>{clock(Date.parse(s.at))}</b></div>
                     <span class="sw-n">{s.n} of {s.of}</span>
                   </div>
                 ))}
-                {g.sweep_note && <p class="g-fine">{g.sweep_note}</p>}
+                {g.sweep_note && <p class="g-fine"><Txt text={g.sweep_note} fig={fig} plain /></p>}
               </div>
             ) : p === '@series' ? (
               <Fragment>
                 <p class="g-fine">Routers with traces, by firmware series</p>
                 <div class="g-bars">
-                  {g.series.map((s) => (
+                  {series.map((s) => (
                     <div class="bar">
                       <span class="bn">{s.name}</span>
                       <span class="track"><i style={`width:${share(s.hit, s.of)}%`}></i></span>
@@ -183,7 +189,7 @@ const share = (hit: number, of: number) => (hit ? Math.max(1, Math.round((100 * 
                 </div>
               </Fragment>
             ) : (
-              <p><Txt text={p} /></p>
+              <p><Txt text={p} fig={fig} /></p>
             ))}
           </div>
         ))}
@@ -195,15 +201,15 @@ const share = (hit: number, of: number) => (hit ? Math.max(1, Math.round((100 * 
 {g.backdoor && (
   <section class="g-blk" id="backdoor" aria-labelledby="h-backdoor">
     <h2 id="h-backdoor">A second, older backdoor</h2>
-    <p class="g-sub"><Txt text={g.backdoor.lead} /></p>
+    <p class="g-sub"><Txt text={g.backdoor.lead} fig={fig} /></p>
     <div class="g-card g-bd">
       <dl>
-        {g.backdoor.rows.map((r) => <Fragment><dt>{r.label}</dt><dd><Txt text={r.text} /></dd></Fragment>)}
+        {g.backdoor.rows.map((r) => <Fragment><dt>{r.label}</dt><dd><Txt text={r.text} fig={fig} /></dd></Fragment>)}
       </dl>
       {g.backdoor.command && <Cmd command={g.backdoor.command} />}
-      {g.backdoor.command_note && <p class="g-fine"><Txt text={g.backdoor.command_note} /></p>}
+      {g.backdoor.command_note && <p class="g-fine"><Txt text={g.backdoor.command_note} fig={fig} /></p>}
     </div>
-    {g.backdoor.note && <p class="g-fine"><Txt text={g.backdoor.note} /></p>}
+    {g.backdoor.note && <p class="g-fine"><Txt text={g.backdoor.note} fig={fig} /></p>}
   </section>
 )}
 
@@ -220,8 +226,8 @@ const share = (hit: number, of: number) => (hit ? Math.max(1, Math.round((100 * 
           <h3>{group.group}</h3>
           {group.items.map((q) => (
             <details>
-              <summary><i class:list={['g-dot', `q-${q.status}`]} title={STATUS[q.status]}></i><span><Txt text={q.q} /></span></summary>
-              <p><Txt text={q.a} /></p>
+              <summary><i class:list={['g-dot', `q-${q.status}`]} title={STATUS[q.status]}></i><span><Txt text={q.q} fig={fig} /></span></summary>
+              <p><Txt text={q.a} fig={fig} /></p>
             </details>
           ))}
         </div>
@@ -234,9 +240,9 @@ const share = (hit: number, of: number) => (hit ? Math.max(1, Math.round((100 * 
   <h2 id="h-timeline">Timeline</h2>
   <p class="g-sub">What the attacker did, what GL.iNet did and what the community found. Click a dot to jump to its entry.</p>
   <div class="g-card g-chartbox">
-    <Fragment set:html={timelineChart(g.hours, events)} />
+    <Fragment set:html={timelineChart(hours, events)} />
     <p class="g-fine">
-      {g.hours_note}{' '}The “Attack” row is our reading of the reports and of users’ captures. A hollow dot means the time of day is not known.
+      {g.hours_note && <Txt text={g.hours_note} fig={fig} plain />}{' '}The “Attack” row is our reading of the reports and of users’ captures. A hollow dot means the time of day is not known.
     </p>
   </div>
   <div class="g-tools">
@@ -281,16 +287,16 @@ const share = (hit: number, of: number) => (hit ? Math.max(1, Math.round((100 * 
       <div class="g-fold-body">
         {g.checks.map((c, i) => (
           <div class="g-check">
-            <h3><span class="n">{i + 1}</span><span><Txt text={c.title} /></span></h3>
+            <h3><span class="n">{i + 1}</span><span><Txt text={c.title} fig={fig} /></span></h3>
             <Cmd command={c.command} />
             <dl>
-              <dt class="ok">Good</dt><dd><Txt text={c.good} /></dd>
-              <dt class="bad">Bad</dt><dd><Txt text={c.bad} /></dd>
+              <dt class="ok">Good</dt><dd><Txt text={c.good} fig={fig} /></dd>
+              <dt class="bad">Bad</dt><dd><Txt text={c.bad} fig={fig} /></dd>
             </dl>
-            {c.note && <p class="g-fine"><Txt text={c.note} /></p>}
+            {c.note && <p class="g-fine"><Txt text={c.note} fig={fig} /></p>}
           </div>
         ))}
-        {g.checks_note && <p class="g-fine"><Txt text={g.checks_note} /></p>}
+        {g.checks_note && <p class="g-fine"><Txt text={g.checks_note} fig={fig} /></p>}
       </div>
     </details>
   </section>
