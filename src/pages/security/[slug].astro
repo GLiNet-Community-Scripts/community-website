@@ -13,7 +13,7 @@ import { loadContent } from '../../lib/content';
 import { dayTime, longDate, when } from '../../lib/format';
 import { UI } from '../../lib/ui';
 import { mergeReported, parseLive, type LiveReported } from '../../lib/reported';
-import { guardOf, judge, placeholders, type Figures } from '../../lib/figures';
+import { guardOf, judge, placeholders, stale, type Figures } from '../../lib/figures';
 import fs from 'node:fs';
 
 export function getStaticPaths() {
@@ -74,7 +74,13 @@ if (fg) {
   const v = judge(got.json, guardOf(fg), new Set(placeholders(a.guide).map((p) => p.ref)), Date.now());
   figures = v.ok ? v.figures : fg.values;
   figuresData = JSON.stringify({ src: fg.live, shown: figures.as_of, guard: guardOf(fg) });
-  if (v.ok) console.log(`[advisory] ${a.id}: figures from ${from}, as of ${v.figures.as_of}`);
+  if (v.ok && stale(v.figures, Date.now())) {
+    // Figures that pass but are days old: the report service stopped working them out. They
+    // are still the newest there are, so the page takes them; the run fails afterwards.
+    const why = `${a.id}: the live figures from ${from} are as of ${v.figures.as_of}, more than two days ago`;
+    console.warn(`[advisory] ${why}`);
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `figures_stale=${why.replace(/[^\x20-\x7e]+/g, ' ').slice(0, 300)}\n`);
+  } else if (v.ok) console.log(`[advisory] ${a.id}: figures from ${from}, as of ${v.figures.as_of}`);
   else {
     const why = got.why ? `${v.reason}: ${got.why}` : v.reason;
     console.warn(`[advisory] ${a.id}: ${v.refused ? 'refused the' : 'no'} live figures from ${from} (${why}), using the figures in the YAML, as of ${fg.values.as_of}`);

@@ -21,6 +21,11 @@ const Minute = z.string().check(
   z.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/, 'expected a time like 2026-11-28T12:56Z'),
   z.refine((s) => !Number.isNaN(Date.parse(s)), 'not a valid time'),
 );
+/** A day in UTC: 2026-11-28. */
+const Day = z.string().check(
+  z.regex(/^\d{4}-\d\d-\d\d$/, 'expected a day like 2026-11-28'),
+  z.refine((s) => !Number.isNaN(Date.parse(s)), 'not a valid day'),
+);
 // "a with traces of b"; a triple adds "with the malware's files".
 const Pair = z.tuple([Count, Count]);
 const Triple = z.tuple([Count, Count, Count]);
@@ -36,7 +41,7 @@ export const FiguresSchema = z.strictObject({
   cleaned: z.strictObject({ routers: Count, kvm: Count, still: Count }),
   shell: Count,
   goodcloud: z.strictObject({ on: Pair, off: Pair }),
-  pipe: z.strictObject({ since22: Count, since24: Count, last: z.nullable(Minute) }),
+  pipe: z.strictObject({ since22: Count, since24: Count, last: z.nullable(Day) }),
   newest_command: z.nullable(Minute),
   backdoor: z.strictObject({ devices: Count, mt2500: Count, after_update: Count }),
   kvm_release: z.strictObject({ rm10_release8: Triple, rm10rc_release3: Triple }),
@@ -91,19 +96,36 @@ const pairs = (f: Figures): [string, number[]][] => [
  */
 export function check(f: Figures, g: Guard, now: number): string | null {
   if (f.routers + f.kvm !== f.devices) return `routers (${f.routers}) and KVM devices (${f.kvm}) do not add up to devices (${f.devices})`;
+  for (const k of ['routers', 'kvm'] as const) {
+    if (f.open[k][1] + f.updated[k][1] !== f[k]) return `open.${k} (${f.open[k][1]}) and updated.${k} (${f.updated[k][1]}) do not add up to ${k} (${f[k]})`;
+  }
+  const inHours = f.hours.reduce((n, h) => n + h.n, 0);
+  if (inHours !== f.hours_routers) return `hours add up to ${inHours}, not to hours_routers (${f.hours_routers})`;
   // "no a larger than its b": the same for the hit and n of a chart against its of
   const all = [...pairs(f), ...f.series.map((s): [string, number[]] => [`series "${s.name}"`, [s.hit, s.of]]), ...f.sweep.map((s): [string, number[]] => [`sweep ${s.model}`, [s.n, s.of]])];
   for (const [name, p] of all) if (p.some((n, j) => j !== 1 && n > p[1])) return `${name} is [${p.join(', ')}], more than all of them`;
   const at = Date.parse(f.as_of), base = Date.parse(g.as_of);
   if (!(at <= now + 5 * MINUTE)) return `as_of ${f.as_of} is in the future`;
   if (!(at >= base)) return `as_of ${f.as_of} is older than the fallback's, ${g.as_of}`;
+  if (f.pipe.last && f.pipe.last > f.as_of.slice(0, 10)) return `pipe.last ${f.pipe.last} is later than as_of ${f.as_of}`;
+  if (f.newest_command && Date.parse(f.newest_command) > at) return `newest_command ${f.newest_command} is later than as_of ${f.as_of}`;
+  // devices never leave the reports; a few may drop out when a device's chosen report is a test
+  const floor = Math.ceil(0.9 * g.devices);
+  if (f.devices < floor) return `devices ${f.devices} is less than ${floor}, 90 % of the ${g.devices} on ${g.as_of}`;
   const limit = Math.floor(g.devices + g.growth_per_day * Math.max(1, (at - base) / DAY));
   if (f.devices > limit) return `devices ${f.devices} is more than ${limit}: ${g.devices} on ${g.as_of} and at most ${g.growth_per_day} a day since`;
   if (f.newest_command !== g.expect.newest_command) return `newest_command is ${f.newest_command}, expected ${g.expect.newest_command}`;
   return null;
 }
 
-/** A figure as the text uses it: a count, or a time (2026-11-28T12:56Z). */
+/**
+ * Whether figures that passed the checks are too old for the build: the report service works
+ * them out every 15 minutes at most, so figures more than two days old mean it stopped. The
+ * build uses them anyway and the workflow run fails afterwards.
+ */
+export const stale = (f: Figures, now: number): boolean => now - Date.parse(f.as_of) > 2 * DAY;
+
+/** A figure as the text uses it: a count, a time (2026-11-28T12:56Z) or a day (2026-11-28). */
 export type Values = Map<string, number | string>;
 
 /**
@@ -147,8 +169,8 @@ const month = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month
 /**
  * A placeholder written out: {devices} as 3,747, {pipe.since24:word} as nine (in words up to
  * nine), {as_of} as Nov 28, 2026, 12:56 UTC, {as_of:short} as Nov 28, 12:56 UTC,
- * {newest_command:time} as November 21, 18:58 UTC, {pipe.last:day} as November 28. Throws for
- * a name or a format these values do not have.
+ * {newest_command:time} as November 21, 18:58 UTC, {pipe.last:day} as November 28 (a day has
+ * no other format). Throws for a name or a format these values do not have.
  */
 export function show(values: Values, ref: string): string {
   const [name, how = ''] = ref.split(':');
@@ -157,13 +179,16 @@ export function show(values: Values, ref: string): string {
   if (typeof v === 'number') {
     if (how === '') return fmt(v);
     if (how === 'word') return WORDS[v] ?? fmt(v);
+  } else if (v.length === 10) {
+    if (how === 'day') return month(v);
   } else {
     if (how === '') return stamp(v);
     if (how === 'short') return `${dayTime(v)} UTC`;
     if (how === 'time') return `${month(v)}, ${v.slice(11, 16)} UTC`;
     if (how === 'day') return month(v);
   }
-  throw new Error(`unknown placeholder {${ref}}: "${how}" is no format of ${typeof v === 'number' ? 'a count (word)' : 'a time (short, time, day)'}`);
+  const kind = typeof v === 'number' ? 'a count (word)' : v.length === 10 ? 'a day (day)' : 'a time (short, time, day)';
+  throw new Error(`unknown placeholder {${ref}}: "${how}" is no format of ${kind}`);
 }
 
 // {name} or {name:format}. Braces around anything else, such as code, are left alone.

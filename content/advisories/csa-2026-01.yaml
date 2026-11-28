@@ -239,7 +239,7 @@ guide:
             - A KVM controls the keyboard and the screen of the computer it is attached to. GL.iNet is still investigating whether such computers were affected.
   risk:
     - title: GoodCloud was switched on
-      text: "Of 100 such routers in the reports, {goodcloud.on.per100} show traces. With GoodCloud off: {goodcloud.off.per100}."
+      text: "Of 100 such routers in the reports, about {goodcloud.on.per100} show traces. With GoodCloud off: about {goodcloud.off.per100}."
     - title: Router firmware 4.7 to 4.10
       text: "Of 100 routers on 4.7 to 4.9, about {series.4.7-4.9.per100} show traces. On 4.10: about {series.4.10.per100}. On 4.6 and older: {series.4.6-and-older.hit} of {series.4.6-and-older.of}. On 4.11: {series.4.11.hit} of {series.4.11.of}."
     - title: Restarted or updated since November 20
@@ -362,7 +362,7 @@ guide:
       cleaned: { routers: 81, kvm: 44, still: 0 }
       shell: 72
       goodcloud: { on: [490, 880], off: [105, 665] }
-      pipe: { since22: 39, since24: 9, last: 2026-11-28T10:16Z }
+      pipe: { since22: 39, since24: 9, last: "2026-11-28" }
       newest_command: 2026-11-21T18:58Z
       backdoor: { devices: 127, mt2500: 70, after_update: 18 }
       kvm_release: { rm10_release8: [8, 10, 5], rm10rc_release3: [4, 6, 2] }

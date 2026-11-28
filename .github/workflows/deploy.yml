@@ -23,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       figures_refused: ${{ steps.build.outputs.figures_refused }}
+      figures_stale: ${{ steps.build.outputs.figures_stale }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -62,15 +63,25 @@ jobs:
 
   # A refused answer (figures that fail the page's checks) means something
   # is wrong at the report service. The page went out with its own figures
-  # anyway; the run fails afterwards so that it is noticed.
+  # anyway; the run fails afterwards so that it is noticed. The same for
+  # figures more than two days old: the service stopped working them out,
+  # and the page went out with those, the newest there are.
   figures:
     needs: [build, deploy]
-    if: needs.build.outputs.figures_refused != ''
+    if: needs.build.outputs.figures_refused != '' || needs.build.outputs.figures_stale != ''
     runs-on: ubuntu-latest
     steps:
       - name: Live figures refused
+        if: needs.build.outputs.figures_refused != ''
         env:
           WHY: ${{ needs.build.outputs.figures_refused }}
         run: |
           echo "::error title=Live figures refused::$WHY. The page went out with the figures in its YAML."
+          exit 1
+      - name: Live figures out of date
+        if: needs.build.outputs.figures_stale != ''
+        env:
+          WHY: ${{ needs.build.outputs.figures_stale }}
+        run: |
+          echo "::error title=Live figures out of date::$WHY. The page went out with them."
           exit 1
