@@ -60,15 +60,19 @@ if (rep?.live) {
 }
 const repModels = mergeReported(rep?.models ?? [], repLive);
 // The figures of the guide: the "figures" part of the same answer if it passes every check
-// (lib/figures.ts), else the fallback in the YAML, all of it. FIGURES_LIVE_URL asks another
-// address at build, for a test against a mock.
+// (lib/figures.ts), else the fallback in the YAML, all of it. The reader's browser checks
+// the answer it gets again (scripts/figures-live.ts) against what data-figures carries.
+// FIGURES_LIVE_URL asks another address at build, for a test against a mock; the browser
+// always asks the one in the YAML.
 const fg = a.guide?.figures;
 let figures: Figures | undefined;
+let figuresData: string | undefined;
 if (fg) {
   const from = process.env.FIGURES_LIVE_URL || fg.live;
   const got = await answer(from);
   const v = judge(got.json, guardOf(fg), new Set(placeholders(a.guide).map((p) => p.ref)), Date.now());
   figures = v.ok ? v.figures : fg.values;
+  figuresData = JSON.stringify({ src: fg.live, shown: figures.as_of, guard: guardOf(fg) });
   if (v.ok) console.log(`[advisory] ${a.id}: figures from ${from}, as of ${v.figures.as_of}`);
   else {
     const why = got.why ? `${v.reason}: ${got.why}` : v.reason;
@@ -83,7 +87,7 @@ const confirmed = { 'gl-inet-public': 'By GL.iNet, publicly', 'gl-inet-staff': '
   <SiteHeader site={site} security={security} page="advisory" current={a} />
 
   <main id="top">
-    <article class:list={['container', 'sa-article', { guide: a.guide }]} data-level={level}>
+    <article class:list={['container', 'sa-article', { guide: a.guide }]} data-level={level} data-figures={figuresData}>
       <nav class="crumbs" aria-label="Breadcrumb">
         <a href="/">Community Apps</a><span class="sep">/</span><a href="/security/">Security advisories</a><span class="sep">/</span><span aria-current="page" class="mono">{a.id}</span>
       </nav>
@@ -352,6 +356,7 @@ const confirmed = { 'gl-inet-public': 'By GL.iNet, publicly', 'gl-inet-staff': '
     import '../../scripts/security.ts';
     import '../../scripts/script-version.ts';
     import '../../scripts/reported-live.ts';
+    import '../../scripts/figures-live.ts';
     import '../../scripts/guide.ts';
   </script>
 </Layout>
