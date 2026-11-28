@@ -14,6 +14,7 @@ import { dayTime, longDate, when } from '../../lib/format';
 import { UI } from '../../lib/ui';
 import { mergeReported, parseLive, type LiveReported } from '../../lib/reported';
 import { guardOf, judge, placeholders, type Figures } from '../../lib/figures';
+import fs from 'node:fs';
 
 export function getStaticPaths() {
   return loadContent().security.advisories.map((a) => ({ params: { slug: a.slug } }));
@@ -77,6 +78,12 @@ if (fg) {
   else {
     const why = got.why ? `${v.reason}: ${got.why}` : v.reason;
     console.warn(`[advisory] ${a.id}: ${v.refused ? 'refused the' : 'no'} live figures from ${from} (${why}), using the figures in the YAML, as of ${fg.values.as_of}`);
+    // In GitHub Actions the deploy workflow reads this: a refused answer fails the run after
+    // the deploy, no answer only warns. One line of plain characters, whatever the answer held.
+    if (process.env.GITHUB_OUTPUT) {
+      const line = `${a.id}: ${why}`.replace(/[^\x20-\x7e]+/g, ' ').slice(0, 300);
+      fs.appendFileSync(process.env.GITHUB_OUTPUT, `${v.refused ? 'figures_refused' : 'figures_none'}=${line}\n`);
+    }
   }
 }
 const confirmed = { 'gl-inet-public': 'By GL.iNet, publicly', 'gl-inet-staff': 'By GL.iNet staff', unconfirmed: 'Not yet' }[a.confirmed];

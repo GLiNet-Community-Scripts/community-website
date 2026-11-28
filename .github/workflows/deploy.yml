@@ -21,6 +21,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      figures_refused: ${{ steps.build.outputs.figures_refused }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -28,11 +30,21 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - id: build
+        run: npm run build
         env:
           # Lets scripts/fetch-github.mjs read the GitHub API without
           # rate-limit trouble. The build still succeeds without it.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # An advisory page that could not take the live figures from the
+      # report service is built with the ones in its YAML and says why in
+      # the step's outputs (src/pages/security/[slug].astro). No answer is
+      # normal while the service has none: a warning.
+      - name: Live figures
+        if: steps.build.outputs.figures_none != ''
+        env:
+          WHY: ${{ steps.build.outputs.figures_none }}
+        run: echo "::warning title=No live figures::$WHY. The page shows the figures in its YAML."
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -47,3 +59,18 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # A refused answer (figures that fail the page's checks) means something
+  # is wrong at the report service. The page went out with its own figures
+  # anyway; the run fails afterwards so that it is noticed.
+  figures:
+    needs: [build, deploy]
+    if: needs.build.outputs.figures_refused != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Live figures refused
+        env:
+          WHY: ${{ needs.build.outputs.figures_refused }}
+        run: |
+          echo "::error title=Live figures refused::$WHY. The page went out with the figures in its YAML."
+          exit 1
