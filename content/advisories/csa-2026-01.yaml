@@ -222,7 +222,7 @@ guide:
           why:
             - An update that keeps settings also keeps the password file, the SSH keys and everything under `/etc/kvmd/user`. The malware’s installer can add an SSH key of its own.
             - On a test RM1, a boot script and an added SSH key survived an update to 1.10.3 that kept the configuration, and the script ran (RemoteToHome).
-            - "On the GL-RM10 and the GL-RM10RC, check the full version string: the security firmware reports `V1.10.3 release1`. Of ten GL-RM10 units in the reports running `V1.10.3 release8`, eight show traces, five of them the malware’s files. Of six GL-RM10RC units running `V1.10.3 release3`, four show traces, two of them the malware’s files."
+            - "On the GL-RM10 and the GL-RM10RC, check the full version string: the security firmware reports `V1.10.3 release1`. The reports show traces on 8 of 10 GL-RM10 units running `V1.10.3 release8`, the malware’s files on 5 of them. On the GL-RM10RC with `V1.10.3 release3`, traces on 4 of 6, the malware’s files on 2 of them."
             - A 1.10.1 beta for the GL-RMQ1 followed on November 26. Its changelog lists the same RTTY fix as 1.8.7, which remains the stable security firmware.
           link:
             label: GL.iNet’s notice, with the download for each model
@@ -239,7 +239,7 @@ guide:
     - title: GoodCloud was switched on
       text: "Of 100 such routers in the reports, 60 show traces. With GoodCloud off: 20."
     - title: Router firmware 4.7 to 4.10
-      text: "On 4.7 to 4.9, about seven in ten routers show traces. On 4.10, about half. On 4.6 and older: none. On 4.11: one router of 576."
+      text: "Of 100 routers on 4.7 to 4.9, about 70 show traces. On 4.10: about 50. On 4.6 and older: 0. On 4.11: 1 of 576."
     - title: Restarted or updated since November 20
       text: Then a clean result means little. The remote shell leaves no file, and the security firmware deletes known traces.
   table_help:
@@ -266,7 +266,7 @@ guide:
       lead: The cloud client put values from the cloud into shell commands without checking them.
       body:
         - The cloud client on the device has a handler for AstroWarp. It took values from a cloud message and put them into shell commands unchecked. Anyone who could send such a message could run any command as root, with AstroWarp on or off.
-        - RemoteToHome found this first, in the client of a router that had been hit. The code has been in the firmware since 4.7.0 (December 5, 2024). 4.6 does not have it, and no router on 4.6 or older shows a trace.
+        - RemoteToHome found this first, in the client of a router that had been hit. The code has been in the firmware since 4.7.0 (December 5, 2024). 4.6 does not have it, and the reports show traces on 0 of 196 routers on 4.6 or older.
         - Admon compared firmware 4.9.2 and 4.9.3 for the GL-BE14000. The new firmware checks and quotes these values. Eight cloud functions now reject input that contains shell syntax.
         - GL.iNet has since confirmed this flaw in its notice of November 23 and published a report on it. It adds the second part, in its cloud, that let the message reach other people’s devices.
     - title: How the attack may have run
@@ -279,15 +279,15 @@ guide:
         - The time is when a file the attack leaves behind was last written. A later command overwrites it, so the first command may have come earlier.
         - If this is right, whoever sent the commands knew the model of each device beforehand. The cloud knows it, and the malware’s installer names eleven router models.
         - On most devices a command ran and nothing else was found. 72 devices had a remote shell. The last trace of a command in the reports dates from November 21, 18:58 UTC.
-        - Two reports do not fit this schedule. A GL-MT6000 on 4.11.0 was still running a command that had come in through the same AstroWarp handler. It fetched the malware’s installer from `66.245.219.252` and left the installer’s downloader in `/userdata/.gl`, written on November 11 at 08:31 UTC by the router’s clock. A GL-AXT1800 on 4.8.2 had the full set of the KVM malware, with `gl-helper` running and started again from `rc.local` and cron, and files written on November 17. They are the only routers in the reports with the malware’s files, and we cannot verify the reports.
+        - Two reports do not fit this schedule. A GL-MT6000 on 4.11.0 was still running a command that had come in through the same AstroWarp handler. It fetched the malware’s installer from `66.245.219.252` and left the installer’s downloader in `/userdata/.gl`, written on November 11 at 08:31 UTC by the router’s clock. A GL-AXT1800 on 4.8.2 had the full set of the KVM malware, with `gl-helper` running and started again from `rc.local` and cron, and files written on November 17. In the reports up to November 28, no other router has the malware’s files, and we cannot verify these two reports.
     - title: What the reports show
       source: Reports
       lead: 3,747 devices. The share with traces depends on the firmware.
       body:
-        - 3,169 routers and 578 KVM devices have sent a report. 1,115 of the routers and 239 of the KVM devices already run the security firmware. All of them report clean except one router, which we are looking into. Of the other routers, 40 percent show traces of the attack. Of the other KVM devices, 52 percent do.
+        - 3,169 routers and 578 KVM devices have sent a report. 1,115 of the routers and 239 of the KVM devices already run the security firmware. After the update, the reports show traces on 1 of these routers and 0 of these KVM devices. We look into each such report. Of the other routers, 40 percent show traces of the attack. Of the other KVM devices, 52 percent do.
         - "@series"
-        - Nobody knows why only one of 576 routers on 4.11 shows traces. The unchecked code is in 4.11.0 too, so this does not show that 4.11 was safe.
-        - The security firmware deletes known traces on its first boot. We saw 81 routers and 44 KVM devices with traces before their update, and all of them report clean after it. That is why the percentages here leave out updated devices.
+        - On 4.11, the reports show traces on 1 of 576 routers. The unchecked code is in 4.11.0 too, so a low count there does not show that 4.11 was safe.
+        - The security firmware deletes known traces on its first boot. We saw 81 routers and 44 KVM devices with traces before their update. After it, the reports show traces on 0 of them. That is why the percentages here leave out updated devices.
     - title: The remote shell
       source: Community
       lead: A root shell that leaves no file and is gone after a restart.
@@ -311,7 +311,7 @@ guide:
       body:
         - One forum user recorded a GL-RM1 being taken over on November 19 at 02:35 UTC, a day before the date in GL.iNet’s notice. It connected to `65.20.71.131`, fetched files from `66.245.219.252` and looked up `gl-inet.top`, a name that was registered anew on November 16.
         - Firmware 1.10.2 for the RM1PE deletes the malware’s files at boot and keeps no copy. The 1.10.2 builds for the RM1 and RM1V2 have no such cleanup.
-        - "The stable security firmware is 1.10.3 (1.8.7 for the RMQ1). GL.iNet says it removes the malware. RemoteToHome examined 1.10.3 for all six models: each deletes the malware’s files at boot and keeps no copy. All 239 KVM devices in the reports running `V1.10.3 release1` report clean. A `V1.10.3 release8` for the GL-RM10, in the reports since November 22, 00:10 UTC, does not remove it: eight of ten such devices show traces. Nor does `V1.10.3 release3` for the GL-RM10RC: four of six show traces."
+        - "The stable security firmware is 1.10.3 (1.8.7 for the RMQ1). GL.iNet says it removes the malware. RemoteToHome examined 1.10.3 for all six models: each deletes the malware’s files at boot and keeps no copy. The reports show traces on 0 of 239 KVM devices running `V1.10.3 release1`. A `V1.10.3 release8` for the GL-RM10, in the reports since November 22, 00:10 UTC, does not remove it: the reports show traces on 8 of 10 such devices. Nor does `V1.10.3 release3` for the GL-RM10RC: traces on 4 of 6."
     - title: The security firmware
       source: Community
       lead: It closes the flaw and deletes known traces the first time it boots.
@@ -495,9 +495,9 @@ guide:
         - q: Which models and versions were affected?
           status: open
           a: GL.iNet has not published a list. Its notice lists the models that have security firmware, and says that a model missing there is not necessarily unaffected. The table above shows only where traces were reported.
-        - q: Why does firmware 4.11 show almost no traces?
+        - q: Was firmware 4.11 less exposed?
           status: open
-          a: Not known. The unchecked code is in 4.11.0 too, and the one router on 4.11.0 with traces had the malware’s installer at work.
+          a: Not known. The reports show traces on 1 of 576 routers on 4.11, but the unchecked code is in 4.11.0 too. The GL-MT6000 on 4.11.0 described above had the malware’s installer at work.
         - q: Was a device at risk with remote access off?
           status: likely
           a: "Going by the code, yes: being bound to GoodCloud was enough. GL.iNet says the AstroWarp flaw worked with AstroWarp off, and that a device connected to GoodCloud could have been exposed."
@@ -688,8 +688,8 @@ timeline:
     more: RemoteToHome reports that root can write to the stored firmware image on most routers.
     tag: Community
   - at: 2026-11-21T18:58Z
-    text: The last trace in the reports
-    more: No report shows a command after this minute.
+    text: The last command trace in the reports
+    more: Up to November 28, no report shows a command after this minute.
     tag: Attack
   - at: 2026-11-21T18:54Z
     text: GL.iNet staff recommends the community script
