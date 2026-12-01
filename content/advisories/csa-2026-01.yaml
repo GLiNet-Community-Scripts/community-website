@@ -420,9 +420,9 @@ guide:
       - label: Where
         text: "{backdoor.devices} devices in the reports, {backdoor.mt2500} of them GL-MT2500. Also GL-MT6000, GL-X3000, GL-MT3000, GL-AX1800 and others. RemoteToHome found it on 49 of the routers it manages."
       - label: Since when
-        text: Its files are dated from September 2025 to May 2026. How it got onto the devices is not known.
+        text: Its files are dated from September 2025 to May 2026. The backdoor’s own servers registered the routers in the same months, on 38 of 40 routers that RemoteToHome could compare 3 to 17 seconds after the install. How it got onto the devices is not known.
       - label: What it can do
-        text: Its second program runs only in memory. Whoever controls its server can run any command, write any file and use the router as a doorway into the network behind it. RemoteToHome took apart both builds found on its routers. In their memory it found only check-ins, no commands and no traffic through the doorway.
+        text: Its second program runs only in memory and stops only when its process is ended. Whoever controls its server can run any command, write any file, open an interactive shell on the router and use it as a doorway into the network behind it. RemoteToHome took apart both builds found on its routers. In their memory it found only check-ins, no commands and no traffic through the doorway.
       - label: Signs
         text: "A file `/bin/ulogd` or `/usr/bin/monitord`, a running process `monitord`, `ujaild`, `dropbeard`, `nftd` or `mwan3rtmond` (`dropbear` without the `d` is the router’s own SSH server), or one of its server names in the configuration: `adguardns.com`, `adguardns.org`, `adsanalypro.com`, `lede-openproject.org`, `adxinsight.com`, `openwrt-project.org`."
       - label: What to do
@@ -541,6 +541,10 @@ guide:
 # The page shows these on a time axis, in the row of their tag (Attack, Vendor, Community).
 # "text" is the headline of an entry, "more" the line below it.
 timeline:
+  - at: 2026-12-01
+    text: The older backdoor’s servers date each infection
+    more: The number its server gives a router is the moment it registered it, from September 2025 to May 2026. Read as code, its second program can also open a shell on the router (RemoteToHome).
+    tag: Community
   - at: 2026-11-30T21:48Z
     text: The older backdoor’s servers still hand out its second program
     more: Under one name for each type of processor, `ujaild`, `dropbeard`, `nftd` and `mwan3rtmond`. RemoteToHome fetched all eight builds. The community script knows all four names from 2.62.
