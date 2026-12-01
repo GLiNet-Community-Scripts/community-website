@@ -170,7 +170,7 @@ afterwards:
       - If you switched SSH on for the check, switch it off again under Security > Admin Access (on firmware before 4.9, System > Security). A reinstall without settings turns it back on, because GL.iNet’s firmware has SSH on by default.
   - audience: KVM (Comet)
     items:
-      - "Install the stable security firmware: 1.10.3, not a 1.11 beta, or 1.8.7 for the RMQ1. Set a new or reinstalled KVM up without internet and switch its cloud service off before it goes online."
+      - Install the newest stable firmware for your model. Set a new or reinstalled KVM up without internet and switch its cloud service off before it goes online.
       - If the KVM was hit, or you suspect it was, clear “Save current configuration” when you install it, set it up again and do not restore a backup. GL.iNet now gives the same advice. An update that keeps settings also keeps the password, the SSH keys and everything under `/etc/kvmd/user`, including any boot scripts there.
       - If it was connected to GoodCloud, change its admin password and any VPN and SSH keys, even if nothing was found.
       - Look for keys and scripts you did not add.

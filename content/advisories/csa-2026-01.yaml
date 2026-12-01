@@ -223,7 +223,7 @@ guide:
             - Removing the KVM from your GoodCloud account does not switch the service off. Use the switch on the device.
             - GL.iNet says some KVMs have the cloud service on before they are linked to an account. Having no account, or never linking one, does not prove that the KVM never connected.
         - title: Install the security firmware without the settings
-          text: The stable 1.10.3, not a 1.11 beta (the stable 1.8.7 for the RMQ1). If the KVM was hit, or you suspect it was, clear “Save current configuration” when you install it and set the KVM up again. GL.iNet now gives the same advice.
+          text: Install the newest stable release for your model. If the KVM was hit, or you suspect it was, clear “Save current configuration” when you install it and set the KVM up again. GL.iNet now gives the same advice.
           why:
             - An update that keeps settings also keeps the password file, the SSH keys and everything under `/etc/kvmd/user`. The malware’s installer can add an SSH key of its own.
             - On a test RM1, a boot script and an added SSH key survived an update to 1.10.3 that kept the configuration, and the script ran (RemoteToHome).
