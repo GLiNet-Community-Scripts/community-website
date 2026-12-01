@@ -99,11 +99,12 @@ looks_for:
     items:
       - "`/etc/init.d/urandom_seed` with extra lines."
       - "`/bin/ulogd`, and `/usr/bin/monitord` as a copy of the Lua interpreter."
-      - A running `monitord` or `ujaild`.
+      - A running `monitord`, or its second program under one of its four names, `ujaild`, `dropbeard`, `nftd` or `mwan3rtmond`.
       - Its files on the list an update keeps.
       - Compiled Lua in the writable part of the system.
       - Its server names in the configuration. None of them belongs to AdGuard or OpenWrt.
       - The script reports this backdoor and does not remove it. Reflash with “keep settings” off, and do not restore a backup from that device.
+      - Never run the changed `urandom_seed`, with any argument, not even to stop the backdoor. It starts it again. Copy the original back from `/rom` first.
   - title: Its own tools
     items:
       - The script takes its tools from the firmware image, not from the running system.
@@ -158,17 +159,18 @@ report:
 afterwards:
   - audience: Router
     items:
-      - Install the newest stable firmware for your model. GL.iNet’s notice lists the minimum version for each model.
+      - Install the newest stable firmware for your model. GL.iNet’s notice lists the minimum version for each model, and for the older backdoor it advises the newest stable release.
       - If the device was hit, or you suspect it was, install it without keeping settings, from a file you downloaded yourself, set it up again and do not restore a backup. GL.iNet now gives the same advice. The update deletes the known files. It leaves the older backdoor’s programs and anything else that was changed.
-      - Choose a reflash like this over a factory reset. A reset keeps the installed firmware image, and on at least one model, root can write to it.
-      - Export the device log from your GoodCloud account. It may show the attacker’s command.
+      - Choose a reflash like this over a factory reset. A reset keeps the installed firmware image, and on at least one model, root can write to it. It also leaves hidden folders in place.
+      - Check the device log in your GoodCloud account under Logs > Device Logs, from November 19 to 21. An answer with `"id":1` means the attacker’s command ran. Export it before you change the cloud password.
+      - If you do not need GoodCloud, leave it off.
       - Change the device password, the cloud password and your SSH keys. GL.iNet advises a new admin password and new VPN and SSH keys for every device that was connected to GoodCloud, even if nothing was found.
       - Delete the router’s VPN profile at the other end and create a new one.
       - Check the devices behind the router.
       - If you switched SSH on for the check, switch it off again under Security > Admin Access (on firmware before 4.9, System > Security). A reinstall without settings turns it back on, because GL.iNet’s firmware has SSH on by default.
   - audience: KVM (Comet)
     items:
-      - "Install the security firmware: 1.10.3 or later, 1.8.7 or later for the RMQ1."
+      - Install the newest stable firmware for your model. Set a new or reinstalled KVM up without internet and switch its cloud service off before it goes online.
       - If the KVM was hit, or you suspect it was, clear “Save current configuration” when you install it, set it up again and do not restore a backup. GL.iNet now gives the same advice. An update that keeps settings also keeps the password, the SSH keys and everything under `/etc/kvmd/user`, including any boot scripts there.
       - If it was connected to GoodCloud, change its admin password and any VPN and SSH keys, even if nothing was found.
       - Look for keys and scripts you did not add.

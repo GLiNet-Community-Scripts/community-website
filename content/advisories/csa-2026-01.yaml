@@ -69,14 +69,14 @@ affected:
 
       According to GL.iNet, what matters most is whether the device was connected to GoodCloud, not the firmware version. The firmware still matters because the code that handled the command is on the device. GL.iNet closed the path in its cloud on November 20.
 
-# GL.iNet's steps, from its notice as updated on 23 November 2026. The page shows the
+# GL.iNet's steps, from its notice as updated on 26 November 2026. The page shows the
 # guide below instead; these go into the RSS feed.
 actions:
 - audience: KVM devices (Comet)
   steps:
   - title: Install the stable security firmware
     text: >-
-      1.10.3 or later for RM1, RM1V2, RM1PE, RM4PE, RM10 and RM10RC, 1.8.7 or later for the RMQ1. It removes the known malware even when settings are kept. If access is known or suspected, GL.iNet advises installing it with "Save current configuration" cleared, setting the KVM up again, and not restoring a backup.
+      The latest stable release for your model; the notice lists 1.10.3 as the minimum for RM1, RM1V2, RM1PE, RM4PE, RM10 and RM10RC, and 1.8.7 for the RMQ1. If you installed a security beta, move to the latest stable release. It removes the known malware even when settings are kept. If access is known or suspected, GL.iNet advises installing it with "Save current configuration" cleared, setting the KVM up again, and not restoring a backup.
     link: { label: GL.iNet's notice, url: https://www.gl-inet.com/blogs/blog/glinet-security-notice-2026-11-20 }
   - title: Check the KVM before you update, if you want to
     text: >-
@@ -91,7 +91,7 @@ actions:
   steps:
   - title: Install the stable security firmware
     text: >-
-      Available for 18 models; the notice lists the minimum version for each, and newer builds followed on November 24. Install the newest stable release for your model. It removes the known malware even when settings are kept. If access is known or suspected, GL.iNet advises installing it with "Keep Settings" off, setting the router up again, and not restoring a backup. A factory reset alone does not install the fixes. If your model is not listed, check the download center or contact support; 14 older models got new firmware on November 23 and 24.
+      The latest stable release for your model. The notice lists a minimum version for 31 models, from 4.3.31 to 4.11.2; for the older malware, GL.iNet advises the latest stable release rather than the minimum. It removes the known malware even when settings are kept. If access is known or suspected, GL.iNet advises installing it with "Keep Settings" off, setting the router up again, and not restoring a backup. A factory reset alone does not install the fixes. If your model is not listed, check the download center or contact support.
     link: { label: GL.iNet's notice, url: https://www.gl-inet.com/blogs/blog/glinet-security-notice-2026-11-20 }
   - title: Check the router before you update, if you want to
     text: >-
@@ -111,7 +111,7 @@ guide:
   glance:
     - label: Status
       value: Firmware is out
-      note: For 18 router and 7 KVM models, per GL.iNet’s notice of Nov 23
+      note: For 31 router and 7 KVM models, per GL.iNet’s notice of Nov 26
     - label: In the reports
       value: "{devices} devices"
       note: "{routers} routers, {kvm} KVM devices"
@@ -146,43 +146,43 @@ guide:
             - A restart removes the remote shell. A reset wipes the logs. The security firmware deletes known traces the first time it boots.
             - On a business network, talk to your cyber insurer or incident response provider first. Many policies expect a report before affected systems are changed.
         - title: Switch GoodCloud and AstroWarp off
-          text: Use the GoodCloud switch in the admin panel. Leave it off until the security firmware is installed, and check it again after every upgrade.
+          text: Use the GoodCloud switch in the admin panel. Leave it off until the security firmware is installed, and for good if you do not need GoodCloud. Check it again after every upgrade.
           why:
             - The flaw was in the cloud client on the device. It could be exploited whenever that client was running, whether AstroWarp was on or off. One owner reports that an upgrade switched the client back on, along with remote access and AstroWarp.
             - Use the switch on the device. Owners report that the client keeps running and connecting even after the device has been removed from the GoodCloud account.
             - Switching it off lowers the risk from now on. It does not clean a device that was already hit. The device disappears from GoodCloud, so make sure you can reach a remote device another way.
         - title: Install the security firmware
-          text: Install the newest stable release for your model. GL.iNet’s notice lists the minimum version, and newer builds for all 18 models came out on November 24. If the device was hit, or you suspect it was, install it from a file you downloaded yourself with “Keep Settings” off, set the device up again and do not restore a backup. GL.iNet now gives the same advice.
+          text: Install the newest stable release for your model. Since November 26, GL.iNet’s notice lists the builds of November 24 as the minimum, and for the older backdoor it advises the newest stable release. If the device was hit, or you suspect it was, install it from a file you downloaded yourself with “Keep Settings” off, set the device up again and do not restore a backup. GL.iNet now gives the same advice.
           why:
             - The version number alone does not tell you whether you have the fix. Older builds of 4.8.4, 4.9.1, 4.10.3 and 4.11.1 exist, and the reports show traces on some of them. The security builds are dated November 22 to 24, 2026.
-            - "On November 23 and 24, GL.iNet also released firmware for 14 older models that its notice does not list: 4.3.31 for the GL-AP1300, GL-AR300M, GL-AR300M16, GL-AR750, GL-AR750S, GL-B1300, GL-E750, GL-MT1300, GL-MT300N-V2, GL-X750 and GL-XE300, and 4.5.24 for the GL-A1300, GL-B3000 and GL-X300B. Their changelogs list security fixes, so install it on these models too."
+            - "On November 23 and 24, GL.iNet also released firmware for 14 older models: 4.3.31 for the GL-AP1300, GL-AR300M, GL-AR300M16, GL-AR750, GL-AR750S, GL-B1300, GL-E750, GL-MT1300, GL-MT300N-V2, GL-X750 and GL-XE300, and 4.5.24 for the GL-A1300, GL-B3000 and GL-X300B. Their changelogs list security fixes, so install it on these models too. GL.iNet’s notice lists them since November 26, except the GL-B3000."
             - Model not on the list? GL.iNet says that does not mean it is unaffected. Check its download center or email support@gl-inet.com. Do not install firmware meant for another model. If you installed a security beta, GL.iNet says to switch to the stable firmware.
             - "GL-AXT1800: install 4.8.5, released November 24. The first security build reports `4.8.4 release2`, built on November 23, and the 4.8.4 betas from April and from November 11 are not the security build. If your router shows 4.8.4, updating to 4.8.5 removes the doubt."
             - For the GL-MT6000 and the GL-MT3000, GL.iNet also publishes open builds based on OpenWrt 25 as betas, first on November 23, the newest 4.11.2 on November 24. Its changelog says it removes the malware’s leftover files. The open builds based on OpenWrt 24, from May and June, do not include the fix.
             - GL.iNet says the update removes the known malware even when settings are kept, and calls that a targeted cleanup, not a general malware scan. Keeping your settings is still your choice, but you can be less certain that the device is clean.
-            - "Why reflash a device that was hit? The update deletes the known files and autostart entries. It leaves the older backdoor’s loader and anything else that was changed. In RemoteToHome’s test, other entries in `rc.local`, cron and `/etc/udhcpc.user.d`, an added account and an added SSH key survived an update with settings kept, and the scripts ran on the new firmware."
-            - A factory reset keeps the installed firmware image, and on a GL-AXT1800, root can write to that image. A reflash writes a fresh image and clears the settings in one step.
+            - "Why reflash a device that was hit? The update deletes the known files and autostart entries, in the builds of November 24 also those of the older backdoor. It leaves anything else that was changed. In RemoteToHome’s test, other entries in `rc.local`, cron and `/etc/udhcpc.user.d`, an added account and an added SSH key survived an update with settings kept, and the scripts ran on the new firmware."
+            - A factory reset keeps the installed firmware image, and on a GL-AXT1800, root can write to that image. In RemoteToHome’s test it also left hidden folders and their files in place. A reflash writes a fresh image and clears the settings in one step.
           table:
-            caption: Newest stable firmware by model, released November 24, for the GL-MT6000 and the GL-MT3000 on November 27. In brackets, the minimum version from GL.iNet’s notice of November 23.
+            caption: Newest stable firmware by model, released November 24, for the GL-MT6000 and the GL-MT3000 on November 27. GL.iNet’s notice of November 26 lists the builds of November 24 as the minimum.
             rows:
               - k: 4.11.3
-                v: GL-MT3000, GL-MT6000 (at least 4.11.1)
+                v: GL-MT3000, GL-MT6000 (at least 4.11.2)
               - k: 4.11.2
-                v: GL-MG1300 (at least 4.11.1)
+                v: GL-MG1300
               - k: 4.10.4
-                v: GL-E5800 (at least 4.10.3)
+                v: GL-E5800
               - k: 4.10.3
-                v: GL-BE3600, GL-BE9300 (at least 4.10.2)
+                v: GL-BE3600, GL-BE9300
               - k: 4.9.4
-                v: GL-BE14000 (at least 4.9.3)
+                v: GL-BE14000
               - k: 4.9.2
-                v: GL-BE6500, GL-MT3600BE, GL-MT5000 (at least 4.9.1)
+                v: GL-BE6500, GL-MT3600BE, GL-MT5000
               - k: 4.8.8
-                v: GL-BE10000 (at least 4.8.7)
+                v: GL-BE10000
               - k: 4.8.5
-                v: GL-AX1800, GL-AXT1800, GL-SFT1200, GL-X3000, GL-XE3000 (at least 4.8.4)
+                v: GL-AX1800, GL-AXT1800, GL-SFT1200, GL-X3000, GL-XE3000
               - k: 4.7.15
-                v: GL-MT2500, GL-MT2500A, GL-X2000 (at least 4.7.14)
+                v: GL-MT2500, GL-MT2500A, GL-X2000
           link:
             label: GL.iNet’s notice, with the download for each model
             url: https://www.gl-inet.com/blogs/blog/glinet-security-notice-2026-11-20
@@ -191,7 +191,7 @@ guide:
           why:
             - GL.iNet now advises this for every device that was connected to GoodCloud, as a precaution. Once a key or password has been copied, no update can change that.
             - The attacker had a root shell on the devices that were hit. Everything stored on the device could be copied, and cleaning the device does not undo that.
-            - "Delete the router’s VPN profile at the other end and create a new one. Export the device log from your GoodCloud account before you change that password: it may show the attacker’s command."
+            - "Delete the router’s VPN profile at the other end and create a new one. Check the device log in your GoodCloud account before you change that password: it may show the attacker’s command (see “A trace on GL.iNet’s side” below)."
         - title: Switch SSH off again
           text: "If you switched it on for the check: in the admin panel under Security > Admin Access (on firmware before 4.9, System > Security)."
           link:
@@ -208,6 +208,7 @@ guide:
           why:
             - GL.iNet’s quick check is `ps -aux | grep tmp` (on the RMQ1, `ps -a | grep tmp`). If it shows a process `crond -i /tmp/.log`, GL.iNet considers the device infected. GL.iNet says this check has limited coverage.
             - The script runs this check and looks at the files too. GL.iNet calls it the first choice for broader KVM coverage.
+            - "Without the terminal: look in the log of your router or DNS filter for lookups of `api.trongrid.io` from the KVM. Two owners report hundreds of them a day from infected KVMs. A KVM has no reason to ask for it."
             - "From version 2.60 it can also look up the files it lists for review in a community list of fingerprints: known malware and files that are probably safe. It asks first and sends only hashes. The answer can make the result worse, never better."
         - title: Save what it finds
           text: If the script reports traces, run it again with `--archive` before you update.
@@ -215,12 +216,14 @@ guide:
           why:
             - On all six models RemoteToHome examined, the security firmware removes the malware’s files and keeps no copy. After the update, nothing shows that the device was ever infected.
         - title: Switch the cloud service off
-          text: In the KVM’s settings, until the security firmware is installed.
+          text: In the KVM’s settings. Leave it off until the security firmware is installed, and for good if you do not need it.
           why:
             - The command came over the cloud connection. With the service off it cannot arrive.
+            - A new KVM, and one reinstalled without its settings, has the cloud service on and connects as soon as it is online (RemoteToHome, from the GL-RM1 firmware). So set it up without internet, install the firmware from a file, switch the cloud off, and only then let it go online.
+            - Removing the KVM from your GoodCloud account does not switch the service off. Use the switch on the device.
             - GL.iNet says some KVMs have the cloud service on before they are linked to an account. Having no account, or never linking one, does not prove that the KVM never connected.
         - title: Install the security firmware without the settings
-          text: Version 1.10.3 or later (1.8.7 or later for the RMQ1). If the KVM was hit, or you suspect it was, clear “Save current configuration” when you install it and set the KVM up again. GL.iNet now gives the same advice.
+          text: Install the newest stable release for your model. If the KVM was hit, or you suspect it was, clear “Save current configuration” when you install it and set the KVM up again. GL.iNet now gives the same advice.
           why:
             - An update that keeps settings also keeps the password file, the SSH keys and everything under `/etc/kvmd/user`. The malware’s installer can add an SSH key of its own.
             - On a test RM1, a boot script and an added SSH key survived an update to 1.10.3 that kept the configuration, and the script ran (RemoteToHome).
@@ -257,10 +260,11 @@ guide:
         - "The cause, according to GL.iNet’s notice of November 23: GoodCloud’s messaging service (MQTT, running on EMQX) checked permissions incorrectly. A client could send management messages to other users’ devices. GL.iNet fixed this in its cloud (GoodCloud 3.19.14) and blocked the path on November 20."
         - On routers, a separate flaw in the AstroWarp and SD-WAN handling could turn such a message into a command run as root, even with AstroWarp off. GL.iNet says this router flaw should not be taken to explain every KVM compromise.
         - GL.iNet has published reports on these two flaws and on a third one in the remote terminal (RTTY) connection, in its repository `gl-inet/CVE-issues` on GitHub. It has asked for CVE numbers; none has been assigned yet. It lists the RTTY fix for the KVM devices in 1.10.3, and 1.8.7 for the RMQ1.
-        - Stable security firmware is out for 18 router models and 7 KVM models. It disables the known malware and removes its files and traces, even when settings are kept. GL.iNet calls this a targeted cleanup, not a general malware scan.
+        - Its notice lists security firmware for 31 router models and 7 KVM models, since November 26 with the builds of November 24 as the minimum. It disables the known malware and removes its files and traces, even when settings are kept. GL.iNet calls this a targeted cleanup, not a general malware scan.
         - "For a device with known or suspected access, GL.iNet now advises the strongest recovery it knows: install the security firmware without keeping settings, set the device up again, use new passwords and keys, and do not restore a backup. Keeping settings is still an option, but with less certainty. A factory reset alone does not install the fixes."
         - Everyone whose device was connected to GoodCloud should replace its admin password and any VPN and SSH keys, even if a check finds nothing.
         - The update comes first and a check is optional. If you check, do it before you restart, reset or update. GL.iNet names the community check as the first choice for broader coverage, in check-only mode, and says its own short KVM check has limited coverage.
+        - "Since November 26 the notice has a section on the older backdoor: GL.iNet is still checking how it reached the routers and whether it is connected to the incident of November 20. For it, GL.iNet advises the latest stable firmware rather than the minimum versions."
         - GL.iNet emails the customers it identifies as affected, at the address of their cloud account. Not getting an email does not prove that a device was unaffected. It is still working out the number of devices, the timeline, and whether computers behind a KVM were accessed.
         - "Staff added in the forum: check open connections and running processes too, and do not trust `netstat` on a device that may be infected."
     - title: The way in
@@ -319,24 +323,26 @@ guide:
       lead: It closes the flaw and deletes known traces the first time it boots.
       body:
         - GL.iNet says the update disables the known malware of this incident and removes its files and traces, even when settings are kept. It calls this a targeted cleanup, not a general malware scan or a full integrity check. Comparing the old and the new firmware shows what it does.
-        - The router firmware cleans up once, on its first boot. Where `/etc/config/.gl` exists, it deletes that directory, the malware’s line in `/etc/rc.local` and its cron lines. It always restores `/etc/init.d/urandom_seed`.
-        - It leaves the scripts in `/etc/glinet/.cache`, does nothing when `/etc/config/.gl` is missing, and does not remove the older backdoor’s programs.
+        - The router firmware cleans up once, on its first boot. The first builds, of November 22 and 23, delete `/etc/config/.gl`, the malware’s line in `/etc/rc.local` and its cron lines, but only where that directory exists, and restore `/etc/init.d/urandom_seed`. They leave the scripts in `/etc/glinet/.cache` and the older backdoor’s programs.
+        - The builds of November 24 do more, as RemoteToHome read them in two models. They delete all three of the malware’s folders and its lines whether or not `/etc/config/.gl` exists, restore the start script and the list of files an update keeps, and delete the older backdoor’s loader and its programs. RemoteToHome tested this on a GL-MT3000 with harmless stand-in files.
         - So check first, then update, then check again.
     - title: A trace on GL.iNet’s side
       source: Community
-      lead: The device log in your GoodCloud account may show the attacker’s command.
+      lead: The device log in your GoodCloud account may show the attacker’s command, even after a reset.
       body:
-        - The device log that you can export from a GoodCloud account shows responses that contain `astrowarp` with the id 1. Ordinary commands have a 32-character id.
-        - One user found such a response for a GL-BE14000 in the same second as the trace on the router. GL.iNet keeps this log, so it survives a restart.
-        - Export it before you change the GoodCloud password. One owner reports that it was gone afterward. We have not checked this ourselves.
+        - "To check without SSH: sign in to GoodCloud with the account the device is bound to and open Logs > Device Logs. Set the range from November 19, 08:00, to November 21, 09:00 UTC (the page shows your own time zone) and enter the device’s MAC address. Open the details of the rows and look for `\"id\":1`, the number without quotes. Ordinary messages have a long id in quotes."
+        - "A device that answered this way ran the attacker’s command as root. The log does not say which command. Finding nothing is not proof: the device may have been offline, and three test calls on November 19 used an ordinary id."
+        - One user found such a response for a GL-BE14000 in the same second as the trace on the router. GL.iNet keeps this log, so it survives a restart, a reset and a reinstall.
+        - Check and export it before you change the GoodCloud password. One owner reports that it was gone afterward. We have not checked this ourselves.
     - title: Update, reset or reflash?
       source: Community
       lead: "For a device that was hit, GL.iNet and we now give the same advice: reinstall without the settings."
       body:
-        - GL.iNet’s notice, as updated on November 23, calls a reinstall of the security firmware without kept settings the strongest recovery, followed by a new setup with new passwords and keys and without a restored backup. Keeping settings is still an option, but with less certainty, because other changes may remain. A factory reset alone does not install the fixes. Earlier versions of the notice said the settings could be kept, and before that pointed to a factory reset.
-        - "The firmware comparison shows what the update deletes: the known files and autostart entries. It leaves the older backdoor’s programs. And once keys and passwords have been copied, no update changes that."
+        - GL.iNet’s notice, since November 23, calls a reinstall of the security firmware without kept settings the strongest recovery, followed by a new setup with new passwords and keys and without a restored backup. Keeping settings is still an option, but with less certainty, because other changes may remain. A factory reset alone does not install the fixes. Earlier versions of the notice said the settings could be kept, and before that pointed to a factory reset.
+        - "The firmware comparison shows what the update deletes: the known files and autostart entries, in the builds of November 24 also those of the older backdoor. It leaves anything else. And once keys and passwords have been copied, no update changes that."
         - "RemoteToHome tested the update with settings kept on a GL-MT3000: it removes the startup entries it knows. Other entries in `rc.local`, cron and `/etc/udhcpc.user.d`, an added account and an added SSH key survived and ran on the new firmware."
         - A factory reset leaves the installed firmware image as it is. On a GL-AXT1800, RemoteToHome found that image writable from a root shell, and on another one the boot loader too. Nobody has reported such a change on a hit device; the boot loader of that router matched the one GL.iNet publishes.
+        - "In RemoteToHome’s test on a GL-MT3000, a factory reset left hidden folders and their files in place. On firmware without the cleanup, that included folders at the malware’s own paths, such as `/etc/config/.gl`, `/etc/glinet/.cache` and `/etc/gl_nas/.cache`. Nothing left behind ran, because the reset removed what would start it. Only a reinstall without settings left nothing."
         - GL.iNet cites this work too. It says that a reset or a reinstall may not rewrite every part of the flash, and that this is a limitation of recovery, not a sign that boot components were changed in this attack.
         - So for a device that was hit, RemoteToHome advises a full reflash without keeping settings, in one step and from a file you downloaded yourself. So do we, and so does GL.iNet now.
   # The figures from the anonymous reports, as the report service gives them in the
@@ -418,12 +424,12 @@ guide:
       - label: What it can do
         text: Its second program runs only in memory. Whoever controls its server can run any command, write any file and use the router as a doorway into the network behind it. RemoteToHome took apart both builds found on its routers. In their memory it found only check-ins, no commands and no traffic through the doorway.
       - label: Signs
-        text: "A file `/bin/ulogd` or `/usr/bin/monitord`, a running process `monitord` or `ujaild`, or one of its server names in the configuration: `adguardns.com`, `adguardns.org`, `adsanalypro.com`, `lede-openproject.org`, `adxinsight.com`, `openwrt-project.org`."
+        text: "A file `/bin/ulogd` or `/usr/bin/monitord`, a running process `monitord`, `ujaild`, `dropbeard`, `nftd` or `mwan3rtmond` (`dropbear` without the `d` is the router’s own SSH server), or one of its server names in the configuration: `adguardns.com`, `adguardns.org`, `adsanalypro.com`, `lede-openproject.org`, `adxinsight.com`, `openwrt-project.org`."
       - label: What to do
         text: Reflash with “keep settings” off, from a file you downloaded yourself. Do not restore a backup from that device. Until then, take it off the internet or block its server names. Change every password and key that was on it.
     command: /rom/bin/busybox cmp /etc/init.d/urandom_seed /rom/etc/init.d/urandom_seed
-    command_note: Quick check. No output means the start script is the firmware’s original.
-    note: "GL.iNet’s security firmware restores the start script but leaves the loader `/bin/ulogd`: on {backdoor.after_update} devices in the reports it is still there after the update. In RemoteToHome’s test, the backdoor’s own entry in the keep list carried it through an update with settings kept, and it no longer started. GL.iNet’s notice now lists it as a separate finding whose way in is not known, and says not to assume that its cleanup resolves it. The community script reports it and does not remove it."
+    command_note: "Quick check. No output means the start script is the firmware’s original. If it differs, never run it, with any argument: that starts the backdoor again. Copy the original back first: `cp /rom/etc/init.d/urandom_seed /etc/init.d/urandom_seed`."
+    note: "The first security builds, of November 22 and 23, restore the start script but leave the loader `/bin/ulogd`. On {backdoor.after_update} devices in the reports it was still there after an update. In RemoteToHome’s test, the backdoor’s own entry in the keep list carried it through an update with settings kept, and it no longer started. The builds of November 24 also delete the loader and its programs and restore the keep list, as RemoteToHome read them. GL.iNet is still checking how the backdoor reached the routers, and for it advises the latest stable firmware. The community script reports it and does not remove it."
   questions:
     - group: The attack
       items:
@@ -464,7 +470,7 @@ guide:
           a: Not after a restart.
         - q: Is the update enough for a device that was hit?
           status: no
-          a: Not with the settings kept, in our view. GL.iNet now calls a reinstall without settings the strongest recovery, and says that keeping them gives less certainty. The update deletes the known files. It leaves the older backdoor’s loader and other added entries, and it does nothing about keys that were already copied.
+          a: Not with the settings kept, in our view. GL.iNet now calls a reinstall without settings the strongest recovery, and says that keeping them gives less certainty. The update deletes the known files, in the builds of November 24 also those of the older backdoor. It leaves other added entries, and it does nothing about keys that were already copied.
     - group: Beyond the device
       items:
         - q: Were account details or passwords exposed?
@@ -478,7 +484,7 @@ guide:
           a: GL.iNet says it is still working that out.
         - q: Does the older backdoor belong to this incident?
           status: open
-          a: Not known. GL.iNet’s notice lists it as a separate finding, whose way in and link to this incident are not established. Its firmware restores the start script the backdoor changes.
+          a: Not known. GL.iNet says it is still checking how it reached the routers and whether it is connected to this incident. Its firmware of November 24 removes the backdoor’s known files.
   checks:
     - title: GL.iNet’s check
       command: ps | grep tmp
@@ -492,7 +498,7 @@ guide:
     - title: The trace that survives a restart
       command: ls -la /etc/mp_ip_mapping_info
       good: "`No such file`."
-      bad: The file exists, its size is 0, and it is dated November 20, 2026 or later, on a router where you do not use AstroWarp. That means a command from the attacker ran.
+      bad: The file exists, its size is 0, and it is dated November 19, 2026 or later, on a router where you do not use AstroWarp. That means a command from the attacker ran.
       note: "The only check here that still works after a restart. On the security firmware, an empty file dated after the update is harmless: the firmware can create it itself."
     - title: The shell’s pipe
       command: ls -la /tmp/f
@@ -535,10 +541,22 @@ guide:
 # The page shows these on a time axis, in the row of their tag (Attack, Vendor, Community).
 # "text" is the headline of an entry, "more" the line below it.
 timeline:
+  - at: 2026-11-30T21:48Z
+    text: The older backdoor’s servers still hand out its second program
+    more: Under one name for each type of processor, `ujaild`, `dropbeard`, `nftd` and `mwan3rtmond`. RemoteToHome fetched all eight builds. The community script knows all four names from 2.62.
+    tag: Community
   - at: 2026-11-28T12:56Z
     text: 3,747 devices in the anonymous reports
     more: Of the devices that are not yet updated, 40 percent of the routers and 52 percent of the KVM devices show traces.
     tag: Community
+  - at: 2026-11-27T23:49Z
+    text: GL.iNet’s COO takes responsibility for the communication
+    more: He announces an outside legal and forensic team, a security audit and a report with the full findings, without a date.
+    tag: Vendor
+  - at: 2026-11-26
+    text: GL.iNet updates its notice for the older backdoor
+    more: It is still checking how the backdoor reached the routers. The minimum versions are now the builds of November 24, and for the backdoor GL.iNet advises the latest stable release.
+    tag: Vendor
   - at: 2026-11-27T11:11Z
     text: Firmware 4.11.3 for the GL-MT6000 and the GL-MT3000
     more: Its changelog lists two bug fixes, for Mesh logs and for AdGuard Home over HTTPS.
@@ -712,6 +730,10 @@ timeline:
     text: GL.iNet finds the flaw, fixes its cloud and publishes a notice
     more: On its blog and in its forum.
     tag: Vendor
+  - at: 2026-11-19T08:48Z
+    text: First test calls to four routers
+    more: GoodCloud’s device log shows four answers to commands between 08:48 and 09:33, about 36 hours before the main wave (RemoteToHome).
+    tag: Attack
   - at: 2026-11-19T02:35Z
     text: "The first known takeover: a Comet KVM"
     more: One user’s network capture shows a GL-RM1 fetching the malware, a day before the date in GL.iNet’s notice.
@@ -734,8 +756,13 @@ sources:
 - type: gl-inet
   label: GL.iNet Security Notice 2026-11-20
   url: https://www.gl-inet.com/blogs/blog/glinet-security-notice-2026-11-20
-  note: The notice on GL.iNet's blog, updated on November 23, 2026 with the cause, the reports on three flaws (in GL.iNet's repository gl-inet/CVE-issues on GitHub) and new advice for recovery, passwords and keys. With the download of the security firmware for each model. This advisory follows this version.
-  date: 2026-11-23
+  note: The notice on GL.iNet's blog, updated on November 23, 2026 with the cause, the reports on three flaws (in GL.iNet's repository gl-inet/CVE-issues on GitHub) and new advice for recovery, passwords and keys, and on November 26 with a section on the older backdoor and the builds of November 24 as the minimum. With the download of the security firmware for each model. This advisory follows this version.
+  date: 2026-11-26
+- type: gl-inet-forum
+  label: A Message from GL.iNet COO about the security incident
+  url: https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-security-incident/73365
+  note: Signed by GL.iNet's co-founder and COO. He takes responsibility for the communication and announces an outside legal and forensic team, a security audit of firmware, cloud and source code, and a report with the full findings, without a date.
+  date: 2026-11-27
 - type: gl-inet-forum
   label: Quickly check if your Router is under attack
   url: https://forum.gl-inet.com/t/quickly-check-if-your-router-is-under-attack/73070
