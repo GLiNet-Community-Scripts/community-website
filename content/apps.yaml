@@ -1170,6 +1170,53 @@
     need AdGuard Home on the router. Backups are integrity-checked but not encrypted. Available features
     vary by router model and firmware.
 
+- repo: routewell
+  upstream: simonsolts/routewell
+  author: simonsolts
+  name: Routewell
+  kind: tool
+  category: apps
+  type: desktop-app
+  tagline: macOS companion app for Flint routers
+  description: >-
+    A native SwiftUI app for macOS that talks directly to a GL.iNet router on the local network, with no
+    account or cloud service. It shows router, internet and AdGuard Home status, maps Wi-Fi devices by
+    band and signal, sets up guest, IoT and multi-link networks, lists every client with its DNS
+    activity, and manages AdGuard Home.
+  features:
+    - Overview and menu bar status for router, internet and AdGuard Home
+    - Wi-Fi map by band and signal; radio changes show who must rejoin
+    - Guest, IoT and Wi-Fi 7 multi-link networks with QR codes
+    - Per-client history, DNS queries and new-device alerts
+    - AdGuard Home blocklists, upstream DNS and live query log
+  install: null
+  install_note: >-
+    Download routewell.zip from GitHub Releases, unzip it and move Routewell to Applications (signed and
+    notarized). A setup assistant finds the router on first launch; sign in with the router's admin
+    password.
+  devices:
+    - Flint 4 (GL-BE14000)
+  firmware: GL.iNet 4.9.x (tested 4.9.1 to 4.9.4)
+  license: GPL-3.0
+  tech:
+    - Swift
+    - SwiftUI
+  links:
+    - label: Forum thread
+      url: https://forum.gl-inet.com/t/routewell-free-macos-app-for-flint-4-beta/71955
+    - label: Releases
+      url: https://github.com/simonsolts/routewell/releases
+    - label: Building from source
+      url: https://github.com/simonsolts/routewell/blob/main/docs/building.md
+  readiness: beta
+  icon: desktop
+  notes: >-
+    Requires macOS 26 or later. The README calls it a beta with unfinished screens and says not to rely
+    on it for a network other people depend on; it has only been tested on the Flint 4. AdGuard Home and
+    SSH are optional; backups, ports, storage and system logs need SSH. The router password is kept in
+    the macOS Keychain. Unofficial and not affiliated with GL.iNet. GPL-3.0-only with an additional
+    attribution term under Section 7(b).
+
 - repo: glinet-panel-ui
   upstream: blogic/glinet-panel-ui
   author: blogic
