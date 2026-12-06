@@ -19,7 +19,7 @@ banner: >-
   GL.iNet's cloud was used to install malware on routers and KVM devices. Check, then install the security firmware. Used GoodCloud? New passwords and keys, even if clean.
 
 summary: >-
-  A flaw in GL.iNet’s cloud remote management (GoodCloud) let outsiders send commands to other people’s routers and KVM devices, and they installed malware on some of them. GL.iNet has closed the hole in its cloud and released security firmware that removes the known malware. No update undoes what was already copied off a device, so check yours before you update. On December 4, GL.iNet said that the remote shell found on many routers on November 20 and 21 was its own investigation and repair, not the attacker’s.
+  A flaw in GL.iNet’s cloud remote management (GoodCloud) let outsiders send commands to other people’s routers and KVM devices, and they installed malware on some of them. GL.iNet has closed the hole in its cloud and released security firmware that removes the known malware. No update undoes what was already copied off a device, so check yours before you update. On December 4, GL.iNet said that the remote shell that owners found on routers from November 21 on was its own investigation and repair, for the times and ports it names. Who sent the other commands that reached routers in those days is still open.
 
 affected:
   summary: >-
@@ -256,21 +256,21 @@ guide:
   topics:
     - title: What GL.iNet says
       source: GL.iNet
-      lead: Its cloud let messages reach other people’s devices. For a device that was hit, it advises a reinstall without settings. The remote shells of November 20 and 21 were its own investigation, it says.
+      lead: Its cloud let messages reach other people’s devices. For a device that was hit, it advises a reinstall without settings. The remote shells of November 20 and 21 were its own investigation, it says, in the times and on the ports it names.
       body:
-        - GL.iNet’s monitoring detected abnormal GoodCloud connections on November 20, 2026, at 03:08 UTC. Its later review of the logs found unauthorized activity from November 19, 01:32 UTC. An outsider used a vulnerability in the service to send unauthorized commands to some connected routers and KVM devices, and malware was found on some of them.
+        - GL.iNet’s monitoring detected abnormal GoodCloud connections on November 20, 2026, at 03:08 UTC. Its later review of the available GoodCloud logs found unauthorized activity on November 19 at 01:32 UTC, the earliest it names. An outsider used a vulnerability in the service to send unauthorized commands to some connected routers and KVM devices, and malware was found on some of them.
         - "The cause, according to GL.iNet’s notice of November 23: GoodCloud’s messaging service (MQTT, running on EMQX) checked permissions incorrectly. A client could send management messages to other users’ devices. GL.iNet fixed this in its cloud (GoodCloud 3.19.14). By its timeline of December 4, it corrected the error and blocked the attack path on November 20 at 05:44 UTC, and sent a configuration correction to affected KVMs."
         - On routers, a separate flaw in the AstroWarp and SD-WAN handling could turn such a message into a command run as root, even with AstroWarp off. GL.iNet says this router flaw should not be taken to explain every KVM compromise.
         - GL.iNet has published reports on these two flaws and on a third one in the remote terminal (RTTY) connection, in its repository `gl-inet/CVE-issues` on GitHub. It has asked for CVE numbers; none has been assigned yet. It lists the RTTY fix for the KVM devices in 1.10.3, and 1.8.7 for the RMQ1.
         - On December 4, GL.iNet said that some of what owners saw on their devices was its own work. Outbound connections to `170.39.226.219`, reverse shells included, between November 20, 19:13, and November 21, 12:57 UTC, opened by the device over TCP to ports 5088, 30000 to 46005, 50000 or 50001, were part of its investigation and remediation. Port 5088 was used for device repair. GL.iNet says this confirmation applies only to activity that matches these details. It apologizes for the confusion and says it should have communicated this earlier.
         - Its notice lists security firmware for 31 router models and 7 KVM models, since November 26 with the builds of November 24 as the minimum. It disables the known malware and removes its files and traces, even when settings are kept. GL.iNet calls this a targeted cleanup, not a general malware scan.
         - "For a device with known or suspected access, GL.iNet now advises the strongest recovery it knows: install the security firmware without keeping settings, set the device up again, use new passwords and keys, and do not restore a backup. Keeping settings is still an option, but with less certainty. A factory reset alone does not install the fixes. Its post of December 4 adds: take such a device off the internet if that is safe, and contact support from another device."
-        - Everyone whose device was connected to GoodCloud should replace its admin password and any VPN and SSH keys, even if a check finds nothing.
+        - Everyone whose device was connected to GoodCloud should change its admin password after the update and replace its VPN and SSH keys and other credentials stored on or reachable from the device, even if a check finds nothing.
         - The update comes first and a check is optional. If you check, do it before you restart, reset or update. GL.iNet names the community check as the first choice for broader coverage, in check-only mode, and says its own short KVM check has limited coverage. Its post of December 4 adds that community check tools and quick checks may help, but that a negative result cannot rule out compromise, and that a device that did not return a check result must not be treated as confirmed clean.
         - "Since November 26 the notice has a section on the older backdoor: GL.iNet is still checking how it reached the routers and whether it is connected to the incident of November 20. For it, GL.iNet advises the latest stable firmware rather than the minimum versions. On December 1 at 14:20 UTC it released security firmware for 10 router models to address a suspected infection path of this malware. Its post does not name the models, and says the original entry point is still being investigated."
         - GL.iNet emails the customers it identifies as affected, at the address of their cloud account. Its timeline says it began to contact GoodCloud users who may have been impacted on November 21 at 11:15 UTC. Getting such a message, or seeing firmware for your model in the notice, does not by itself mean that the device was accessed. Not getting one does not prove that it was unaffected.
         - Devices that were never connected to GoodCloud were not exposed through this vulnerability, GL.iNet says. On some KVM models the cloud service is on by default, even before the device is linked to an account, so a KVM without a linked account may still have connected.
-        - GL.iNet has confirmed malware on some routers and KVM devices, and that certain devices received unauthorized commands. It calls these two different measures that should not be combined into one number of affected devices. It is still working out that number, whether the older malware has anything to do with the November incident, and whether computers attached to affected KVMs were accessed.
+        - GL.iNet has confirmed malware on some routers and KVM devices, and that certain devices received unauthorized commands. It calls these two different measures that should not be combined into one number of affected devices. It is still working out that number and whether the older malware has anything to do with the November incident. It is also reviewing whether computers attached to affected KVMs were accessed.
         - It has notified US law enforcement and is in contact with the Cybersecurity and Infrastructure Security Agency (CISA). It has engaged outside legal counsel and an independent security firm to review its firmware, cloud services and source code, and is retaining a forensic firm through its counsel.
         - "Staff added in the forum: check open connections and running processes too, and do not trust `netstat` on a device that may be infected."
     - title: The way in
@@ -289,11 +289,10 @@ guide:
         - In the reports, the routers of one model show almost the same time. The next model follows 9 to 14 minutes later.
         - "@sweep"
         - The time is when a file that such a command leaves behind was last written. The file keeps only the last command. A later one overwrites it, so an earlier command leaves no time of its own.
-        - Until December 4 we read this as the attacker’s schedule and called it waves. That reading is open now, because of two facts. GL.iNet says it blocked the attack path in its cloud on November 20 at 05:44 UTC, and every time in the chart is later. And every time in the chart lies between November 20, 19:13, and November 21, 12:57 UTC, the window in which GL.iNet says devices connected to it for its own investigation and repair.
-        - In the reports up to November 28, 826 of the 828 routers with such a time from November 19 to 21 lie inside that window. The other two show a time between 18:00 and 19:00 UTC on November 21, after it.
+        - Until December 4 we read this as the attacker’s schedule and called it waves. That reading is open now. GL.iNet says it blocked the attack path in its cloud on November 20 at 05:44 UTC. In the reports up to November 28, 826 of the 828 routers with such a time from November 19 to 21 lie between November 20, 19:13, and November 21, 12:57 UTC, the window in which GL.iNet says devices connected to `170.39.226.219` for its own investigation and repair. None lies earlier. The other two are from 18:00 to 19:00 UTC on November 21, after the window.
         - GL.iNet has confirmed the connections to `170.39.226.219` as its own. It has not said who sent the commands that left these traces, and the reports cannot tell. Either way, the file shows that a command from the cloud ran on the router, and it cannot show whether an earlier one came before.
-        - Whoever sent the commands knew the model of each device beforehand. The cloud knows it, and the malware’s installer names eleven router models.
-        - On most devices a command ran and nothing else was found. {shell} devices had a remote shell to the address that GL.iNet has since named as its own investigation (see “The remote shell”). The last trace of a command in the reports dates from {newest_command:time}, six hours after the end of GL.iNet’s window. We do not know what wrote it.
+        - If the commands went out model by model, whoever sent them knew the model of each device beforehand. The cloud knows it, and the malware’s installer names eleven router models.
+        - On most devices a command ran and nothing else was found. {shell} devices had a remote shell to `170.39.226.219` or another address of its network. GL.iNet has since said that connections to `170.39.226.219` in its window and on the ports it lists were its own investigation (see “The remote shell”). The last trace of a command in the reports dates from {newest_command:time}, six hours after the end of GL.iNet’s window. We do not know what wrote it.
         - Two reports do not fit this schedule. A GL-MT6000 on 4.11.0 was still running a command that had come in through the same AstroWarp handler. It fetched the malware’s installer from `66.245.219.252` and left the installer’s downloader in `/userdata/.gl`, written on November 11 at 08:31 UTC by the router’s clock. A GL-AXT1800 on 4.8.2 had the full set of the KVM malware, with `gl-helper` running and started again from `rc.local` and cron, and files written on November 17. In the reports up to November 28, no other router has the malware’s files, and we cannot verify these two reports.
     - title: What the reports show
       source: Reports
@@ -309,11 +308,11 @@ guide:
       body:
         - On November 21, forum users and RemoteToHome found a remote root shell on routers. It connected to `170.39.226.219`, on a different port each time. In the reports, the shells started between 20:06 and 21:40 UTC on November 20, on GL-AXT1800 and GL-MT6000 routers.
         - On December 4, GL.iNet said these connections were its own. Outbound connections to that address, reverse shells included, between November 20, 19:13, and November 21, 12:57 UTC, opened by the device over TCP to ports 5088, 30000 to 46005, 50000 or 50001, were part of its investigation and remediation, and port 5088 was used for device repair. GL.iNet apologizes for the confusion and says it should have communicated this earlier.
-        - From November 21 on, this page and the community script called that shell the attacker’s, and the script’s verdict for such a router was `INFECTED`. For a shell that matches GL.iNet’s details, that was wrong. The start times above lie inside its window. From version 2.63 the script shows such a shell as `GL.iNet investigation, safe`.
+        - From November 21 on, this page and the community script called that shell the attacker’s, and the script’s verdict for such a router was `INFECTED`. GL.iNet staff also called the address “the reported malicious IP” in the forum that day. For a shell that matches GL.iNet’s details, that reading was wrong. The start times above lie inside its window. From version 2.63 the script shows such a shell as `GL.iNet investigation, safe` and lists any other shell to that network for review.
         - The confirmation has limits. GL.iNet says it applies only to activity that matches these details, so a shell to another address, at another time or on another port is not covered and needs a close look. It is also about the connections only. The command that opened the shell reached the router through the AstroWarp handler of the cloud client, the one the attack used, and GL.iNet’s statement does not say what happened on a router before its own connection. So this shell does not show that a router was infected, and it does not clear one either. If the router was connected to GoodCloud, the steps above still apply.
-        - The shell leaves no file. Its pipe `/tmp/f` is gone after a restart, and so is the shell. On a router that has not restarted, its loop keeps trying to connect.
+        - The shell leaves no file. Its pipe `/tmp/f` is gone after a restart, and so is the shell. On a router that has not restarted, its loop keeps trying to connect. Save the evidence, then end it with a restart or by installing the security firmware.
         - The server was rented. After RemoteToHome’s abuse report, made in the belief that it was the attacker’s, the hosting provider suspended it on November 21 and preserved it for an investigation.
-        - A command that came through the cloud made a router call `66.245.219.252` on port 8899, the server and path the KVM malware reports to. RemoteToHome found it on one of its routers. We read this as a link between the attack on routers and the malware on KVM devices. GL.iNet has not said who sent this command.
+        - "A command that came through the cloud made a router call `66.245.219.252` on port 8899, the server and path the KVM malware reports to. RemoteToHome found it on one of its routers, which also received a folder check that reported to `170.39.226.219` on port 50000. Until December 4 we read this as a link between the attack on routers and the malware on KVM devices. That reading is open now: GL.iNet’s statement covers only connections to `170.39.226.219`, and it has not said who sent this command."
     - title: The malware and its installer
       source: Community
       lead: "`gl-helper`, its helper `gb`, and how they survive a restart."
@@ -327,7 +326,7 @@ guide:
       source: Community
       lead: Hit a day earlier, and some firmware deletes the evidence.
       body:
-        - One forum user recorded a GL-RM1 being taken over on November 19 at 02:35 UTC, a day before the date in GL.iNet’s notice and an hour after the first unauthorized activity that GL.iNet later found in its logs (01:32 UTC). It connected to `65.20.71.131`, fetched files from `66.245.219.252` and looked up `gl-inet.top`, a name that was registered anew on November 16.
+        - One forum user recorded a GL-RM1 being taken over on November 19 at 02:35 UTC, a day before the date in GL.iNet’s notice and an hour after the earliest unauthorized activity that GL.iNet later found in the available GoodCloud logs (01:32 UTC). It connected to `65.20.71.131`, fetched files from `66.245.219.252` and looked up `gl-inet.top`, a name that was registered anew on November 16.
         - Firmware 1.10.2 for the RM1PE deletes the malware’s files at boot and keeps no copy. The 1.10.2 builds for the RM1 and RM1V2 have no such cleanup.
         - "The stable security firmware is 1.10.3 (1.8.7 for the RMQ1). GL.iNet says it removes the malware. RemoteToHome examined 1.10.3 for all six models: each deletes the malware’s files at boot and keeps no copy. The reports show traces on {updated.kvm.hit} of {updated.kvm.of} KVM devices on the security firmware (`V1.10.3 release1`, or 1.8.7 on the RMQ1). A `V1.10.3 release8` for the GL-RM10, in the reports since November 22, 00:10 UTC, does not remove it: the reports show traces on {kvm_release.rm10_release8.hit} of {kvm_release.rm10_release8.of} such devices. Nor does `V1.10.3 release3` for the GL-RM10RC: traces on {kvm_release.rm10rc_release3.hit} of {kvm_release.rm10rc_release3.of}."
     - title: The security firmware
@@ -342,8 +341,8 @@ guide:
       source: Community
       lead: The device log in your GoodCloud account may show a command that reached the device, even after a reset.
       body:
-        - "To check without SSH: sign in to GoodCloud with the account the device is bound to and open Logs > Device Logs. Set the range from November 19, 08:00, to November 21, 09:00 UTC (the page shows your own time zone) and enter the device’s MAC address. Open the details of the rows and look for `\"id\":1`, the number without quotes. Ordinary messages have a long id in quotes."
-        - "A device that answered this way ran a command from the cloud as root. The log does not say which command or who sent it. An answer dated before November 20, 05:44 UTC, came while the attack path was still open, by GL.iNet’s timeline. An answer dated between November 20, 19:13, and November 21, 12:57 UTC falls into the window of GL.iNet’s own investigation, and whose command it was is open. Finding nothing is not proof: the device may have been offline, and three test calls on November 19 used an ordinary id."
+        - "To check without SSH: sign in to GoodCloud with the account the device is bound to and open Logs > Device Logs. Set the range from November 19, 00:00, to November 22, 00:00 UTC (the page shows your own time zone) and enter the device’s MAC address. Open the details of the rows and look for `\"id\":1`, the number without quotes. Ordinary messages have a long id in quotes."
+        - "A device that answered this way ran a command from the cloud as root. The log does not say which command or who sent it. An answer dated before November 20, 05:44 UTC, came while the attack path was still open, by GL.iNet’s timeline. An answer dated between November 20, 19:13, and November 21, 12:57 UTC falls within the window of GL.iNet’s own investigation, and whose command it was is open. Finding nothing is not proof: the device may have been offline, and three test calls on November 19 used an ordinary id."
         - One user found such a response for a GL-BE14000 in the same second as the trace on the router, on November 21 at 02:50 UTC. GL.iNet keeps this log, so it survives a restart, a reset and a reinstall.
         - Check and export it before you change the GoodCloud password. One owner reports that it was gone afterward. We have not checked this ourselves.
     - title: Update, reset or reflash?
@@ -425,7 +424,7 @@ guide:
         - { hour: 2026-11-21T18, n: 2 }
       hours_routers: 828
   sweep_note: "November 20, 22:00, to November 21, 08:00 UTC. The dot marks the minute that most routers of a model show for their last command from the cloud. On the right: how many of that model’s routers with such a trace fall into that minute or the one next to it. All of this lies inside the window GL.iNet names for its own investigation, so whose commands these were is open."
-  hours_note: "Bars: routers per hour, by the time of the last command trace on each. {hours_routers} routers, reports up to {as_of:short}. Most of these times fall into the window GL.iNet names for its own investigation (November 20, 19:13, to November 21, 12:57 UTC), and who sent the commands is open."
+  hours_note: "Bars: routers per hour, by the time of the last command trace on each. {hours_routers} routers, reports up to {as_of:short}. Most of these times fall within the window GL.iNet names for its own investigation (November 20, 19:13, to November 21, 12:57 UTC), and who sent the commands is open."
   backdoor:
     lead: While looking for traces from November 20, forum users found a different backdoor. GL.iNet’s check does not detect it. The community script does.
     rows:
@@ -456,10 +455,10 @@ guide:
           a: Not known. Most routers with a trace show a command from the cloud that ran between the evening of November 20 and the morning of November 21, model by model. That is after GL.iNet says it blocked the attack path, and inside the window of its own investigation. GL.iNet has confirmed its connections, not these commands. Until December 4 we read them as the attacker’s.
         - q: Is the attacker off the devices that were hit?
           status: open
-          a: "Not where malware was installed and has not been removed. `gl-helper` starts again after a restart, and the older backdoor stays until it is removed. The remote shell is no sign of the attacker, because GL.iNet says it was its own. On routers that were not restarted, its loop keeps trying to connect: {pipe.since22} devices showed that from November 22 on, {pipe.since24:word} of them on November 24 or later, the last on {pipe.last:day}. A restart ends it. Whatever was copied before stays copied."
+          a: "Not where malware was installed and has not been removed. `gl-helper` starts again after a restart, and the older backdoor stays until it is removed. A remote shell to `170.39.226.219` that matches GL.iNet’s times and ports was its own, by its statement, and is no sign that the attacker is still there. On routers that were not restarted, a shell’s loop keeps trying to connect: {pipe.since22} devices showed such a loop at work from November 22 on, {pipe.since24:word} of them on November 24 or later, the last on {pipe.last:day}. Save the evidence, then a restart or the security firmware ends it. Whatever was copied before stays copied."
         - q: When did it start?
           status: open
-          a: GL.iNet’s review of its logs found unauthorized activity from November 19, 01:32 UTC. Its monitoring noticed it on November 20 at 03:08 UTC. One KVM was recorded being taken over on November 19 at 02:35 UTC. One router report points to November 11.
+          a: GL.iNet’s review of the available GoodCloud logs found unauthorized activity on November 19 at 01:32 UTC, the earliest it names. Its monitoring detected abnormal GoodCloud connections on November 20 at 03:08 UTC. One KVM was recorded being taken over on November 19 at 02:35 UTC. One router report points to November 11.
         - q: Was the AstroWarp flaw the way in?
           status: likely
           a: GL.iNet’s notice of November 23 names it, together with the error in its cloud that let the message reach the device.
@@ -507,16 +506,16 @@ guide:
     - title: GL.iNet’s check
       command: ps | grep tmp
       good: Only the line with `grep tmp` itself.
-      bad: "A line with `crond -i /tmp/.log`: GL.iNet treats the device as infected. A line with `cat /tmp/f`: a remote shell. GL.iNet says the shells to `170.39.226.219` of November 20 and 21 were its own investigation. The community script tells you whether yours matches."
+      bad: "A line with `crond -i /tmp/.log`: GL.iNet treats the device as infected. A line with `cat /tmp/f`: a remote shell. GL.iNet says the shells to `170.39.226.219` of November 20 and 21, in the times and on the ports it names, were its own investigation. The community script tells you whether yours matches."
       note: "On a KVM: `ps -aux | grep tmp`. On the RMQ1: `ps -a | grep tmp`. GL.iNet itself says that this check has limited coverage, and its notice no longer lists it for routers."
     - title: Processes that remote shells use
       command: ps ww | grep -E '[n]c |[n]etcat|[s]ocat|[/]bin/sh -i|[m]kfifo'
       good: No output.
-      bad: "`nc`, `netcat`, `socat`, `/bin/sh -i` or `mkfifo`. Look closer."
+      bad: "`nc`, `netcat`, `socat`, `/bin/sh -i` or `mkfifo`. Look closer. A shell to `170.39.226.219` may be GL.iNet’s investigation. The community script tells you whether it matches."
     - title: The trace that survives a restart
       command: ls -la /etc/mp_ip_mapping_info
       good: "`No such file`."
-      bad: The file exists, its size is 0, and it is dated November 19, 2026 or later, on a router where you do not use AstroWarp. That means a command sent through GoodCloud ran as root. The file does not show who sent it. A date between November 20, 19:13, and November 21, 12:57 UTC falls into the window of GL.iNet’s own investigation.
+      bad: The file exists, its size is 0, and it is dated November 19, 2026 or later, on a router where you do not use AstroWarp. That means a command sent through GoodCloud ran as root. The file does not show who sent it. A date between November 20, 19:13, and November 21, 12:57 UTC falls within the window of GL.iNet’s own investigation, but whose command it was is open. Follow the steps under “Do this now” either way. `ls` shows the time in the router’s own time zone.
       note: "The only check here that still works after a restart. On the security firmware, an empty file dated after the update is harmless: the firmware can create it itself."
     - title: The shell’s pipe
       command: ls -la /tmp/f
@@ -530,8 +529,8 @@ guide:
     - title: Connections to the reported address
       command: netstat -tnp | grep '170.39.226.219'
       good: No output.
-      bad: Any line. Such a connection is open, and the last column names the process.
-      note: Only after the previous check. GL.iNet says the connections to this address between November 20, 19:13, and November 21, 12:57 UTC were its own investigation and repair. A shell started then keeps trying to connect until the router restarts.
+      bad: Any line. A connection to this address is open or being attempted, and the last column names the process. Whether it is GL.iNet’s investigation depends on when its shell started and on the port. The community script checks that.
+      note: Only after the previous check. GL.iNet says the connections to this address between November 20, 19:13, and November 21, 12:57 UTC, on the ports it lists, were its own investigation and repair. A shell started then keeps trying to connect until the router restarts. Save the evidence, then restart the router to end it.
   checks_note: "Or in the admin panel: System > Advanced Settings > LuCI > Status > Processes. Search the page for `tmp/.log`."
   thanks:
     names:
@@ -561,10 +560,10 @@ guide:
 timeline:
   - at: 2026-12-04
     text: "GL.iNet: the remote shells on routers were its own investigation"
-    more: It publishes a timeline of the incident. Connections from devices to `170.39.226.219` between November 20, 19:13, and November 21, 12:57 UTC were its investigation and repair, it says, and it apologizes for not saying so earlier. It has notified US law enforcement and is in contact with CISA.
+    more: It publishes a timeline of the incident. Connections from devices to `170.39.226.219` between November 20, 19:13, and November 21, 12:57 UTC, on the ports it lists, were its investigation and repair, it says. It apologizes for the confusion and says it should have said so earlier. It has notified US law enforcement and is in contact with CISA.
     tag: Vendor
   - at: 2026-12-01T14:20Z
-    text: Security firmware for 10 router models against the older malware
+    text: Security firmware for 10 router models against a suspected infection path of the older malware
     more: GL.iNet says it addresses a suspected infection path of the older malware and that the original entry point is still being investigated. Its post does not name the models.
     tag: Vendor
   - at: 2026-12-01
@@ -648,7 +647,7 @@ timeline:
     tag: Vendor
   - at: 2026-11-22T10:47Z
     text: RemoteToHome has checked 183 of its routers
-    more: 152 show the attack, the older backdoor, or both.
+    more: 152 show what RemoteToHome then counted as the attack, the older backdoor, or both.
     tag: Community
   - at: 2026-11-22T09:34Z
     text: A command from the cloud shows up in GoodCloud’s own log
@@ -681,10 +680,6 @@ timeline:
     text: GL.iNet staff lists 13 router models and 4 KVM models
     more: The list comes from the anonymous reports of the community script.
     tag: Vendor
-  - at: 2026-11-21T21:34Z
-    text: A second, older backdoor is found
-    more: A forum user reports it on a GL-AX1800, with files from December 2025. Others confirm it on more models within hours.
-    tag: Community
   - at: 2026-11-21T21:11Z
     text: The server the shells connected to is taken offline
     more: The hosting provider of `170.39.226.219` confirms that it is suspended and preserved. On December 4, GL.iNet says the connections to this address were its own investigation.
@@ -705,6 +700,10 @@ timeline:
     text: GL.iNet staff lists the first models
     more: Eight router models and one KVM on which traces were reported.
     tag: Vendor
+  - at: 2026-11-21T17:44Z
+    text: A second, older backdoor is reported
+    more: A forum user describes it on a GL-X2000 in the notice’s thread, at the time GL.iNet’s timeline gives. At 21:34 another reports it on a GL-AX1800, with files from December 2025, and others confirm it on more models within hours.
+    tag: Community
   - at: 2026-11-21T17:24Z
     text: RemoteToHome reports the shell’s server to its host
     more: The address is `170.39.226.219`. At the time we and others took it for the attacker’s. On December 4, GL.iNet says the connections to it were its own investigation.
@@ -766,7 +765,7 @@ timeline:
     tag: Vendor
   - at: 2026-11-20T19:13Z
     text: The window GL.iNet names for its own connections begins
-    more: By its statement of December 4, outbound connections from devices to `170.39.226.219` from now until November 21, 12:57 UTC, were its investigation and repair.
+    more: By its statement of December 4, outbound connections from devices to `170.39.226.219` from now until November 21, 12:57 UTC, on the ports it lists, were its investigation and repair.
     tag: Vendor
   - at: 2026-11-20T18:06Z
     text: GL.iNet publishes its security notice
@@ -782,7 +781,7 @@ timeline:
     tag: Vendor
   - at: 2026-11-20T03:08Z
     text: GL.iNet’s monitoring detects abnormal GoodCloud connections
-    more: On several routers and KVM devices. At 03:55 it identifies how unauthorized commands could reach devices, through the KVM remote terminal service and a router component used by AstroWarp and SD-WAN.
+    more: On several routers and KVM devices. At 03:55 it identifies routes by which unauthorized commands could reach devices, including the KVM remote terminal service and a router management component used by AstroWarp and SD-WAN.
     tag: Vendor
   - at: 2026-11-19T08:48Z
     text: First test calls to four routers
@@ -793,8 +792,8 @@ timeline:
     more: One user’s network capture shows a GL-RM1 fetching the malware, a day before the date in GL.iNet’s notice.
     tag: Attack
   - at: 2026-11-19T01:32Z
-    text: First unauthorized activity in GoodCloud’s logs
-    more: Found by GL.iNet in its later review of the logs, according to its timeline of December 4.
+    text: Unauthorized activity in GoodCloud’s logs
+    more: The earliest that GL.iNet names, found in its later review of the available GoodCloud logs, according to its timeline of December 4.
     tag: Vendor
   - at: 2026-11-23
     text: "GL.iNet names the cause: its cloud let messages reach other people’s devices"
@@ -819,7 +818,7 @@ sources:
 - type: gl-inet
   label: "GoodCloud Security Incident: Timeline and Update"
   url: https://www.gl-inet.com/en-us/blogs/blog/goodcloud-security-incident-timeline-and-update-2026-12-04
-  note: GL.iNet's post of December 4, 2026. Its timeline in UTC from November 19 to December 1, the statement that connections from devices to 170.39.226.219 between November 20, 19:13, and November 21, 12:57 UTC on ports 5088, 30000 to 46005, 50000 or 50001 were its own investigation and remediation, with an apology for not saying so earlier, the notification of US law enforcement and CISA, and that a negative check result cannot rule out compromise.
+  note: GL.iNet's post of December 4, 2026, with its timeline in UTC from November 19 to December 1. It says that connections from devices to 170.39.226.219 between November 20, 19:13, and November 21, 12:57 UTC on ports 5088, 30000 to 46005, 50000 or 50001 were its own investigation and remediation, and apologizes for the confusion. It has notified US law enforcement and is in contact with CISA. A negative check result cannot rule out compromise, it says.
   date: 2026-12-04
 - type: gl-inet-forum
   label: A Message from GL.iNet COO about the security incident
@@ -894,7 +893,7 @@ sources:
 - type: researcher
   label: "RemoteToHome Consulting: field survey of the routers it manages"
   url: https://github.com/RemoteToHome-io/gl-security-incident-2026/blob/main/docs/field-survey.md
-  note: Counts by model and firmware, without anything that identifies a client or device. 166 of 199 routers reached show the attack, the older backdoor or both, as of November 23, 08:39 UTC. Not a random sample.
+  note: Counts by model and firmware, without anything that identifies a client or device. 166 of 199 routers reached show what RemoteToHome then counted as the attack, the older backdoor or both, as of November 23, 08:39 UTC. Not a random sample.
   date: 2026-11-23
 - type: community
   label: "Forum user Romer: what the older backdoor adds to the keep list"
@@ -988,7 +987,7 @@ community_fix:
   - { name: wget, command: wget -q https://app.gl-i.net/csa-2026-01-fix -O gl-helper-triage.sh ; sh gl-helper-triage.sh }
   version_url: https://csa.gl-i.net/2026-01/live.json
   rerun: >-
-    The script still changes. Versions before 2.63 called a router with GL.iNet's investigation shell infected, so run the current one. It takes a minute and changes nothing. From 2.50 on: `sh gl-helper-triage.sh --update`. Download older versions again.
+    The script still changes. Versions before 2.63 called a router with GL.iNet's investigation shell infected, and older ones miss traces found later, so run the current one. From 2.50 on: `sh gl-helper-triage.sh --update`. Download older versions again.
   author: >-
     By Admon and the community: RemoteToHome Consulting and users of GL.iNet's forum contributed findings and checks. An independent community project.
   does:
