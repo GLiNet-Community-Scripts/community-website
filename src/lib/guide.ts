@@ -26,9 +26,10 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const DAY = 86_400_000;
 
 /**
- * The overview above the timeline: devices hit per hour as bars, and below them one row of
- * dots each for the attack, GL.iNet and the community. A dot links to its entry (#ev-N,
- * N being the entry's place in `events`); a hollow dot has no time of day.
+ * The overview above the timeline: routers per hour by the time of their last command trace
+ * as bars (who sent the commands is open, see the advisory's hours_note), and below them one
+ * row of dots each for the attack, GL.iNet and the community. A dot links to its entry
+ * (#ev-N, N being the entry's place in `events`); a hollow dot has no time of day.
  */
 export function timelineChart(hours: { hour: string; n: number }[], events: GuideEvent[]): string {
   const times = events.map((e) => moment(e.at));
@@ -47,7 +48,7 @@ export function timelineChart(hours: { hour: string; n: number }[], events: Guid
     s += `<line class="g2" x1="${x(d).toFixed(1)}" y1="14" x2="${x(d).toFixed(1)}" y2="196"/>`;
     if (x(d) < W - R - 40) s += `<text class="ax2" x="${(x(d) + 4).toFixed(1)}" y="212">12:00</text>`;
   }
-  s += '<text class="lane" x="0" y="60">Routers hit</text><text class="lane2" x="0" y="74">per hour</text>';
+  s += '<text class="lane" x="0" y="60">Command</text><text class="lane2" x="0" y="74">traces per hour</text>';
   s += '<text class="lane" x="0" y="124">Attack</text><text class="lane" x="0" y="154">GL.iNet</text><text class="lane" x="0" y="184">Community</text>';
   s += `<line class="base" x1="${L}" y1="96" x2="${W - R}" y2="96"/>`;
   for (const h of hours) {
