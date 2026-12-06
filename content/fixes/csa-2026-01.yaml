@@ -18,8 +18,8 @@ notes:
     text: GL.iNet’s notice calls this script the first choice for a broader check, describes it as an independent third-party project, and says to use it for checking only. GL.iNet did not write it. Use it at your own risk.
   - title: Run it before you restart, reset or update
     text: A restart ends running processes and empties `/tmp`. The security firmware deletes known traces the first time it boots.
-  - title: The remote shell to `170.39.226.219` of November 20 and 21 was GL.iNet’s own
-    text: GL.iNet said so on December 4, for connections between November 20, 19:13, and November 21, 12:57 UTC, on ports 5088, 30000 to 46005, 50000 or 50001. Up to version 2.62 the script called a router with that shell `INFECTED`. From 2.63 it shows such a shell as `GL.iNet investigation, safe` and lists any other shell to that network for review. Update the script and run it again. If it finds such a shell still running, save the evidence, then restart the router. That ends it.
+  - title: GL.iNet says the remote shell to `170.39.226.219` of November 20 and 21 was its own
+    text: It said so on December 4, for connections between November 20, 19:13, and November 21, 12:57 UTC, on ports 5088, 30000 to 46005, 50000 or 50001. Up to version 2.62 the script called a router with that shell `INFECTED`. From 2.63 it lists such a shell for review with the note `probably GL.iNet's investigation`, and any other shell to that network as outside what GL.iNet confirmed. It calls neither safe, because it cannot see who was at the other end. Update the script and run it again. If it finds a shell still running, save the evidence, then restart the router. That ends it.
   - title: It does not replace the security firmware
     text: The script finds and removes only the traces we know of. Install GL.iNet’s security firmware either way.
   - title: Nothing found? New passwords and keys anyway
@@ -53,10 +53,10 @@ result:
       meaning: A changed `rc.local` or root crontab that does not name the malware.
       fix: Resets it only when an IOC was found.
     - label: REVIEW
-      meaning: An unusual change. Not proof of an infection. Check whether it is yours.
+      meaning: An unusual change. Not proof of an infection. Check whether it is yours. A remote shell is listed here too, even one that is probably GL.iNet’s investigation.
       fix: Never touches it.
     - label: INFO
-      meaning: Context, for example a file a package installed, or a remote shell that matches GL.iNet’s investigation.
+      meaning: Context, for example a file a package installed.
       fix: Never touches it.
   exit_codes: "Exit codes: 0 clean, 1 traces found, 2 fixed and clean, 3 fix incomplete, 4 error."
   labels_title: The labels in the output, and what `--fix` does with each
@@ -75,8 +75,9 @@ looks_for:
       - Its two servers, `65.20.71.131` and `66.245.219.252`.
   - title: Remote shells
     items:
-      - A loop that uses the pipe `/tmp/f` and connects to `170.39.226.219`. If it matches what GL.iNet confirmed as its own investigation (that address, port 5088, 30000 to 46005, 50000 or 50001, started between November 20, 19:13, and November 21, 12:57 UTC), it is shown as `GL.iNet investigation, safe`. So are the processes the loop started, its pipe and its connections to that address. None of them affects the verdict, and `--fix` leaves them alone. The checks of the program each process runs still apply, as for any process, and a shell that names a server of the malware is never shown as safe.
-      - Any other shell to that network is listed for review with the reason, and is never called safe. That includes a shell to another address of that network, on a port outside the list or started outside those times, and one whose port or start cannot be read.
+      - A loop that uses the pipe `/tmp/f` and connects to `170.39.226.219`. If it matches what GL.iNet confirmed as its own investigation (that address, port 5088, 30000 to 46005, 50000 or 50001, started between November 20, 19:13, and November 21, 12:57 UTC), it is listed for review as `glinet-shell`, with the note `probably GL.iNet's investigation`. So are the processes the loop started, its pipe and its connections to that address. The script cannot see who was at the other end, so it does not call the shell safe. None of them changes the verdict, and `--fix` leaves them alone. The checks of the program each process runs still apply, as for any process, and a shell that names a server of the malware makes the verdict `INFECTED`.
+      - Any other shell to that network is listed for review as `remote-shell`, outside what GL.iNet confirmed, with the reason. That includes a shell to another address of that network, on a port outside the list or started outside those times, and one whose port or start cannot be read. It does not change the verdict either, and `--fix` leaves it alone.
+      - If a shell still runs, the script says so under the verdict. Save the evidence first, then restart the router. That ends it. Then run the script again.
       - The pipe `/tmp/f`, which stays until the next restart. It goes with the shell that uses it. If none runs, its own time decides.
       - GL.iNet’s indicator process `crond -i /tmp/.log`.
       - "Tools that shells use: `nc`, `socat`, `/bin/sh -i`. Under GL.iNet’s loop they count as part of it."
