@@ -76,11 +76,11 @@ looks_for:
   - title: Remote shells
     items:
       - A loop that uses the pipe `/tmp/f` and connects to `170.39.226.219`. If it matches what GL.iNet confirmed as its own investigation (that address, port 5088, 30000 to 46005, 50000 or 50001, started between November 20, 19:13, and November 21, 12:57 UTC), it is listed for review as `glinet-shell`, with the note `probably GL.iNet's investigation`. So are the processes the loop started, its pipe and its connections to that address. The script cannot see who was at the other end, so it does not call the shell safe. None of them changes the verdict, and `--fix` leaves them alone. The checks of the program each process runs still apply, as for any process, and a shell that names a server of the malware makes the verdict `INFECTED`.
-      - Any other shell to that network is listed for review as `remote-shell`, outside what GL.iNet confirmed, with the reason. That includes a shell to another address of that network, on a port outside the list or started outside those times, and one whose port or start cannot be read. It does not change the verdict either, and `--fix` leaves it alone.
+      - Any other remote shell is listed for review as `remote-shell`, outside what GL.iNet confirmed, with the reason. That includes a shell to another address of that network or to another host, one that listens for connections, one on a port outside the list or started outside those times, and one whose port or start cannot be read. It does not change the verdict either, and `--fix` leaves it alone.
       - If a shell still runs, the script says so under the verdict. Save the evidence first, then restart the router. That ends it. Then run the script again.
       - The pipe `/tmp/f`, which stays until the next restart. It goes with the shell that uses it. If none runs, its own time decides.
       - GL.iNet’s indicator process `crond -i /tmp/.log`.
-      - "Tools that shells use: `nc`, `socat`, `/bin/sh -i`. Under GL.iNet’s loop they count as part of it."
+      - "Tools that shells use: `nc`, `socat`, `/bin/sh -i`. Under a loop that matches GL.iNet’s details they count as part of it."
   - title: The command from the cloud
     items:
       - The empty file `/etc/mp_ip_mapping_info`. It is still there after a restart.
