@@ -165,7 +165,7 @@ const GuideSchema = z.object({
     })
     .optional(),
   sweep_note: Para.optional(),
-  // Under the timeline chart, whose bars are the routers hit per hour (UTC).
+  // Under the timeline chart, whose bars are the routers per hour (UTC) by their last command trace.
   hours_note: Para.optional(),
   backdoor: z
     .object({ lead: Para, rows: z.array(z.object({ label: Para, text: Para })).min(1), command: Para.optional(), command_note: Para.optional(), note: Para.optional() })

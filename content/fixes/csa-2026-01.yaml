@@ -75,7 +75,7 @@ looks_for:
       - Its two servers, `65.20.71.131` and `66.245.219.252`.
   - title: Remote shells
     items:
-      - A loop that uses the pipe `/tmp/f` and connects to `170.39.226.219`. If it matches what GL.iNet confirmed as its own investigation (that address, port 5088, 30000 to 46005, 50000 or 50001, started between November 20, 19:13, and November 21, 12:57 UTC), it is shown as `GL.iNet investigation, safe`. So are the processes the loop started, its pipe and its connections to that address. None of them affects the verdict, and `--fix` leaves them alone.
+      - A loop that uses the pipe `/tmp/f` and connects to `170.39.226.219`. If it matches what GL.iNet confirmed as its own investigation (that address, port 5088, 30000 to 46005, 50000 or 50001, started between November 20, 19:13, and November 21, 12:57 UTC), it is shown as `GL.iNet investigation, safe`. So are the processes the loop started, its pipe and its connections to that address. None of them affects the verdict, and `--fix` leaves them alone. The checks of the program each process runs still apply, as for any process, and a shell that names a server of the malware is never shown as safe.
       - Any other shell to that network is listed for review with the reason, and is never called safe. That includes a shell to another address of that network, on a port outside the list or started outside those times, and one whose port or start cannot be read.
       - The pipe `/tmp/f`, which stays until the next restart. It goes with the shell that uses it. If none runs, its own time decides.
       - GL.iNet’s indicator process `crond -i /tmp/.log`.
