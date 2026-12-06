@@ -17,7 +17,9 @@ notes:
   - title: Community work, not a GL.iNet tool
     text: GL.iNet’s notice calls this script the first choice for a broader check, describes it as an independent third-party project, and says to use it for checking only. GL.iNet did not write it. Use it at your own risk.
   - title: Run it before you restart, reset or update
-    text: A restart removes the remote shell. The security firmware deletes known traces the first time it boots.
+    text: A restart ends running processes and empties `/tmp`. The security firmware deletes known traces the first time it boots.
+  - title: A remote shell to `170.39.226.219` was GL.iNet’s own
+    text: GL.iNet said so on December 4, for shells between November 20, 19:13, and November 21, 12:57 UTC, on ports 5088, 30000 to 46005, 50000 or 50001. Until version 2.62 the script called such a router `INFECTED`. From 2.63 it shows the shell as `GL.iNet investigation, safe`. Update the script and run it again.
   - title: It does not replace the security firmware
     text: The script finds and removes only the traces we know of. Install GL.iNet’s security firmware either way.
   - title: Nothing found? New passwords and keys anyway
@@ -33,12 +35,12 @@ result:
   verdicts:
     - verdict: INFECTED
       tone: bad
-      text: The malware’s files, a remote shell, GL.iNet’s indicator process or the older backdoor are on the device.
+      text: The malware’s files, GL.iNet’s indicator process or the older backdoor are on the device.
       then: Save the evidence. Then follow “After the check”.
     - verdict: ATTACKED
       tone: warn
-      text: A command sent through GoodCloud ran as root. No malware files or remote shell are present now.
-      then: There is no way to tell afterward what ran. Treat the device as if it had been hit.
+      text: A command sent through GoodCloud ran as root. No malware files are present now.
+      then: There is no way to tell afterward what ran or who sent it. The time of the trace may fall into GL.iNet’s own investigation of November 20 and 21. Until that is settled, treat the device as if it had been hit.
     - verdict: no gl-helper indicators found
       tone: ok
       text: None of the known traces.
@@ -54,12 +56,12 @@ result:
       meaning: An unusual change. Not proof of an infection. Check whether it is yours.
       fix: Never touches it.
     - label: INFO
-      meaning: Context, for example a file a package installed.
+      meaning: Context, for example a file a package installed, or a remote shell that matches GL.iNet’s investigation.
       fix: Never touches it.
   exit_codes: "Exit codes: 0 clean, 1 traces found, 2 fixed and clean, 3 fix incomplete, 4 error."
   labels_title: The labels in the output, and what `--fix` does with each
 update:
-  lead: The script changes several times a day. Every run shows in its first lines how old your version is.
+  lead: The script still changes, when new traces become known or an earlier reading turns out wrong. Every run shows in its first lines how old your version is.
   command: sh gl-helper-triage.sh --update
   note: "It installs a new version only if its signature checks out, and never an older one. Versions before 2.50 do not have this option: download the script again. On firmware that lacks the tool to check the signature, the script says so and asks first."
 looks_for:
@@ -71,16 +73,18 @@ looks_for:
       - An SSH key named `gl-agent`.
       - The remote terminal service set to the attacker’s server.
       - Its two servers, `65.20.71.131` and `66.245.219.252`.
-  - title: The remote shell
+  - title: Remote shells
     items:
-      - A process that uses `/tmp/f` and connects to `170.39.226.219`.
-      - The pipe `/tmp/f`, which stays until the next restart.
+      - A process that uses `/tmp/f` and connects to `170.39.226.219`. If it matches what GL.iNet confirmed as its own investigation (that address, started between November 20, 19:13, and November 21, 12:57 UTC, ports 5088, 30000 to 46005, 50000 or 50001), it is shown as `GL.iNet investigation, safe` and counts for no verdict.
+      - A shell to that network outside GL.iNet’s times, ports or address, or one whose start cannot be read, is listed for review with the reason.
+      - The pipe `/tmp/f`, which stays until the next restart. It is judged together with its shell.
       - GL.iNet’s indicator process `crond -i /tmp/.log`.
       - "Tools that shells use: `nc`, `socat`, `/bin/sh -i`."
   - title: The command from the cloud
     items:
       - The empty file `/etc/mp_ip_mapping_info`. It is still there after a restart.
       - The firewall rule the command left behind.
+      - Neither shows who sent the command.
   - title: Running programs
     items:
       - Every running program is compared with the firmware image.
@@ -140,7 +144,8 @@ report:
     - Which known traces were found, and where.
     - "For the malware’s files: fingerprint, size and time."
     - "What it listed for review, up to 40 findings: kind and path, and for a file its fingerprint and times. An account the firmware does not have is sent with its name."
-    - Changed lines of autostart files and the firewall rules the attack used. Lines you added yourself are part of this, and the script shows them before it asks.
+    - Changed lines of autostart files and the firewall rule a command from the cloud left behind. Lines you added yourself are part of this, and the script shows them before it asks.
+    - "For a remote shell: when it started, its ports and the time of its pipe."
     - Whether GoodCloud and AstroWarp are on, and whether the device is bound to an account.
     - A device ID, so that two reports from one device count only once. It is a hash, and the server hashes it again.
   never:
@@ -162,7 +167,7 @@ afterwards:
       - Install the newest stable firmware for your model. GL.iNet’s notice lists the minimum version for each model, and for the older backdoor it advises the newest stable release.
       - If the device was hit, or you suspect it was, install it without keeping settings, from a file you downloaded yourself, set it up again and do not restore a backup. GL.iNet now gives the same advice. The update deletes the known files. It leaves the older backdoor’s programs and anything else that was changed.
       - Choose a reflash like this over a factory reset. A reset keeps the installed firmware image, and on at least one model, root can write to it. It also leaves hidden folders in place.
-      - Check the device log in your GoodCloud account under Logs > Device Logs, from November 19 to 21. An answer with `"id":1` means the attacker’s command ran. Export it before you change the cloud password.
+      - Check the device log in your GoodCloud account under Logs > Device Logs, from November 19 to 21. An answer with `"id":1` means a command from the cloud ran as root. The log does not say who sent it. Export it before you change the cloud password.
       - If you do not need GoodCloud, leave it off.
       - Change the device password, the cloud password and your SSH keys. GL.iNet advises a new admin password and new VPN and SSH keys for every device that was connected to GoodCloud, even if nothing was found.
       - Delete the router’s VPN profile at the other end and create a new one.
