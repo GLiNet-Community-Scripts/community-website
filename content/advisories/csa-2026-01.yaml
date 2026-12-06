@@ -11,7 +11,7 @@ severity: critical
 exploited: true
 status: fix-rolling-out
 published: 2026-11-21
-updated: 2026-11-28T15:44Z
+updated: 2026-12-06T22:59Z
 cve: requested
 confirmed: gl-inet-public
 
